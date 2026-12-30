@@ -2,7 +2,7 @@
   "name": "cartes-interactives-tests",
   "private": true,
   "type": "module",
-  "description": "Tests de bout en bout des Cartes interactives (Chrome installé sur la machine, sans téléchargement de navigateur).",
+  "description": "End-to-end tests of Cartes interactives, in the installed Google Chrome (no browser to download).",
   "scripts": {
     "test": "node run.mjs"
   },
