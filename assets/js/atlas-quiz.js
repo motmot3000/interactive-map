@@ -15,7 +15,7 @@
   const Atlas = (global.Atlas = global.Atlas || {});
   const { icon } = Atlas;
   const {
-    $, $$, prefersReducedMotion, nudge, escapeHtml, plural, buttonHtml, format, store, starsFor, starRow,
+    $, $$, prefersReducedMotion, nudge, escapeHtml, plural, buttonHtml, format, store, isRecord, starsFor, starRow,
   } = Atlas.utils;
 
   const LENGTHS = [10, 20, 'all'];
@@ -23,6 +23,14 @@
   const FOUND_PAUSE = 900;    // ms: time to see the right answer before the next question
   const MISTAKE_PAUSE = 2000; // ms: how long the name of a wrong region stays on the map
   const PLAYED_STATES = ['hit', 'retry', 'miss', 'wrong', 'target'];
+  /** Results of a question, in words: what the patterns of the corrected map say to the eye. */
+  const RESULT_NAMES = { hit: 'trouvé du premier coup', retry: 'trouvé au 2e ou 3e essai', miss: 'manqué' };
+  /** Parts of the map, from north to south, then from west to east. */
+  const PLACES = [
+    ['au nord-ouest', 'au nord', 'au nord-est'],
+    ["à l'ouest", 'au centre', "à l'est"],
+    ['au sud-ouest', 'au sud', 'au sud-est'],
+  ];
 
   /** A clock that can be stopped and started again. */
   class Stopwatch {
@@ -45,16 +53,6 @@
     }
   }
 
-  /** Random order, every order being equally likely (Fisher-Yates). */
-  function shuffle(list) {
-    const shuffled = [...list];
-    for (let i = shuffled.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    return shuffled;
-  }
-
   /** Sample of a correction, with its pattern: colour never carries the meaning alone. */
   const swatch = (result) => `
     <svg class="swatch swatch--${result}" viewBox="0 0 22 16" aria-hidden="true" focusable="false">
@@ -71,8 +69,9 @@
    * @param {HTMLElement} app.stage
    * @param {{ play: (name: string) => void }} app.sound
    * @param {(text: string) => void} app.announce  tells screen readers
+   * @param {() => void} app.onStart      called when a game begins
    */
-  Atlas.createQuiz = function createQuiz({ config, codes, map, sheet, hud, stage, sound, announce }) {
+  Atlas.createQuiz = function createQuiz({ config, codes, map, sheet, hud, stage, sound, announce, onStart }) {
     const { regions, questions, noun } = config;
     const small = config.small || [];
     const nameOf = (code) => regions[code].name;
@@ -107,8 +106,14 @@
     /** One record per combination of settings. Pupils have saved records under this key: do not change its shape. */
     const recordKey = () => `record:${config.id}:${settings.type}:${settings.length}:${settings.small ? 1 : 0}`;
 
+    /** The best game with these settings, or null. */
+    function savedRecord() {
+      const saved = store.get(recordKey(), null);
+      return isRecord(saved) ? saved : null;
+    }
+
     function recordHtml() {
-      const record = store.get(recordKey(), null);
+      const record = savedRecord();
       if (!record) return '<span>Pas encore de record pour ce réglage.</span>';
       return `
         <span class="record__label">${icon('award')} Ton record</span>
@@ -201,7 +206,7 @@
 
     /** @param {string[]} [only] regions to ask again after a game, instead of a new draw */
     function start(only) {
-      const queue = shuffle(only || pool());
+      const queue = Atlas.utils.shuffle(only || pool());
       if (!only && settings.length !== 'all') queue.splice(settings.length);
       if (!queue.length) return;
       status = 'play';
@@ -219,6 +224,7 @@
         pause: 0,
         viewBefore: null,     // where the map was before a correction moved it
       };
+      onStart();
       map.clearPins();
       map.clearStates(PLAYED_STATES);
       map.setLabelMode('answered');
@@ -250,14 +256,25 @@
     document.addEventListener('visibilitychange', runClock);
 
     function showTime() {
-      const time = $('[data-time]', hud);
-      if (time) time.textContent = format.duration(game.clock.elapsed);
+      $$('[data-time]', hud).forEach((time) => { time.textContent = format.duration(game.clock.elapsed); });
     }
 
     /** @param {string[]} touched the regions under the finger: the right one only has to be among them */
     function answer(touched, press) {
-      if (touched.includes(target())) markFound(press);
-      else markMistake(touched[0]);
+      // The smallest countries may be left out in the settings: they are still on the map, but not in the game.
+      const asked = pool();
+      const inGame = touched.filter((code) => asked.includes(code));
+      const [first] = inGame;
+      if (inGame.includes(target())) markFound(press);
+      else if (!first) pressOutside(nameOf(touched[0]), press);
+      else if (first === mistake?.code) nudge(mistake.pin.el.firstElementChild); // a double click is one mistake
+      else markMistake(first);
+    }
+
+    /** A country that is not part of the game was pressed: it costs nothing. */
+    function pressOutside(name, press) {
+      map.hint(`${escapeHtml(name)} <span class="code">hors du quiz</span>`, press);
+      announce(`${name} : hors du quiz.`);
     }
 
     function markFound(press) {
@@ -283,14 +300,14 @@
       game.streak = 0;
       showMistake(code);
       if (game.tries === MAX_TRIES) {
-        reveal(`Raté, c'est ${nameOf(code)}.`);
+        reveal(`Raté, tu as choisi : ${nameOf(code)}.`);
         return;
       }
       sound.play('wrong');
       renderHud();
       hud.classList.add('is-wrong');
       const left = MAX_TRIES - game.tries;
-      announce(`Non, c'est ${nameOf(code)}. Encore ${left} ${plural(left, 'essai')}.`);
+      announce(`Non, tu as choisi : ${nameOf(code)}. Encore ${left} ${plural(left, 'essai')}.`);
     }
 
     /** Names the region chosen by mistake: one also learns from the wrong ones. */
@@ -385,6 +402,7 @@
       hideMistake();
       map.clearPins();
       map.clearStates(['target']);
+      $$('.fly-point', stage).forEach((point) => point.remove());
       hud.classList.add('is-hidden');
     }
 
@@ -414,7 +432,7 @@
       if (prompt === 'flag') detail = flagHtml(code, 'hud__flag--recall', '');
       else if (recall) detail = `<span class="hud__lead">${escapeHtml(recall)} ${escapeHtml(askedValue(code))}</span>`;
       const sign = icon(game.phase === 'found' ? 'check' : 'locate');
-      return `${sign} <strong class="hud__target">${escapeHtml(nameOf(code))}</strong> ${detail}`;
+      return `${sign} <strong class="hud__target">${escapeHtml(nameOf(code))}${recall ? ',' : ''}</strong> ${detail}`;
     }
 
     function playHtml() {
@@ -426,7 +444,7 @@
       const dots = Array.from({ length: MAX_TRIES }, (_, i) => `<i${i < tries ? ' class="is-used"' : ''}></i>`).join('');
       const action = phase === 'shown'
         ? buttonHtml('next', isLast ? 'Voir le bilan' : 'Suivant', { icon: 'next', className: 'btn--primary hud__action' })
-        : buttonHtml('skip', 'Je ne sais pas', { className: 'hud__action' });
+        : buttonHtml('skip', 'Je ne sais pas', { className: 'hud__action', disabled: phase === 'found' });
       return `
         <p class="hud__prompt${tone}">${phase === 'question' ? questionHtml(code) : answerHtml(code)}</p>
         <div class="hud__side">
@@ -461,7 +479,8 @@
       hud.className = `hud ${tone}`;
       hud.innerHTML = `
         <div class="hud__progress">
-          <span class="sr-only">Question </span>${game.index + 1}<small>/${game.queue.length}</small>
+          <span><span class="sr-only">Question </span>${game.index + 1}<small>/${game.queue.length}</small></span>
+          <span class="hud__clock" data-time>${format.duration(game.clock.elapsed)}</span>
         </div>
         ${leaving ? leaveHtml() : playHtml()}`;
       map.refreshOccluders();
@@ -475,6 +494,9 @@
       if (action === 'resume') resume();
       if (action === 'leave') leaving();
     });
+
+    // Enter held down would press "Suivant", then the next button that takes the focus, and so on.
+    hud.addEventListener('keydown', (event) => { if (event.repeat && event.key === 'Enter') event.preventDefault(); });
 
     /** "+1" flies from the region to the score. */
     function flyPoint({ clientX, clientY }) {
@@ -522,8 +544,8 @@
     function saveRecord() {
       const hits = hitCount();
       const time = Math.round(game.clock.elapsed);
-      const best = store.get(recordKey(), null);
-      if (best && (hits < best.hits || (hits === best.hits && time >= best.time))) return null;
+      const best = savedRecord();
+      if (!hits || (best && (hits < best.hits || (hits === best.hits && time >= best.time)))) return null;
       store.set(recordKey(), { hits, total: game.results.size, time });
       return best ? 'Nouveau record' : 'Premier record';
     }
@@ -540,9 +562,10 @@
         : ['Continue l’exploration', 'Expédition réussie', 'Bien joué\u00a0!', 'Sans faute, bravo\u00a0!'][stars];
       const context = [config.title, question().label, ...(isReview ? ['révision des erreurs'] : [])].join(' · ');
       const badge = `<span class="report__record">${icon('award')}${record}</span>`;
+      const resultHtml = (code) => `<span class="sr-only">, ${RESULT_NAMES[results.get(code)]}</span>`;
       const chips = toReview.map((code) => `
         <button type="button" class="chip" data-code="${escapeHtml(code)}">
-          ${swatch(results.get(code))}${escapeHtml(nameOf(code))}
+          ${swatch(results.get(code))}${escapeHtml(nameOf(code))}${resultHtml(code)}
         </button>`).join('');
       const review = toReview.length > 1 ? `Rejouer mes ${toReview.length} erreurs` : 'Rejouer mon erreur';
 
@@ -606,6 +629,23 @@
       map.flash(code);
     }
 
+    /**
+     * What a screen reader says of the region reached with the arrows. During a game, it is what the blank map shows to
+     * the others: where the region is and what surrounds it, but its name only once it has been played.
+     */
+    function describe(code) {
+      const result = status !== 'settings' && game.results.get(code);
+      if (result) return `${nameOf(code)}, ${RESULT_NAMES[result]}`;
+      if (status === 'report') return nameOf(code);
+      const { x, y, neighbors } = map.region(code);
+      const { homeBox } = map;
+      const third = (value, start, size) => Math.max(0, Math.min(2, Math.floor((value - start) / size * 3)));
+      const place = PLACES[third(y, homeBox.y, homeBox.h)][third(x, homeBox.x, homeBox.w)];
+      const played = status === 'play' ? neighbors.filter((other) => game.results.has(other)).map(nameOf) : [];
+      const around = neighbors.length ? `${neighbors.length} ${plural(neighbors.length, 'voisin')}` : 'sans voisin';
+      return `${noun.one} sans nom, ${place}, ${around}${played.length ? `, dont ${played.join(', ')}` : ''}`;
+    }
+
     function backToSettings() {
       map.clearPins();
       map.clearStates(PLAYED_STATES);
@@ -620,6 +660,8 @@
       get isPlaying() { return status === 'play' && game.results.size > 0; },
       confirmLeave,
       resume,
+      describe,
+      pressOutside,
 
       enter() {
         // Two quick answers must not be taken for a double tap.
@@ -641,11 +683,6 @@
         else if (leaving) resume();
         else if (game.phase === 'question') answer(touched, press);
         else nudge($('[data-act="next"]', hud));
-      },
-
-      /** A neighbouring country was pressed: it is not part of the game. */
-      pressOutside(name, press) {
-        map.hint(`${escapeHtml(name)} <span class="code">hors du quiz</span>`, press);
       },
     };
   };

@@ -523,6 +523,7 @@
       root.addEventListener('pointermove', (e) => this._onMove(e));
       root.addEventListener('pointerup', (e) => this._onUp(e));
       root.addEventListener('pointercancel', (e) => this._onCancel(e));
+      root.addEventListener('lostpointercapture', (e) => this._onCancel(e));
       root.addEventListener('pointerleave', (e) => {
         if (e.pointerType !== 'mouse' || this.pointers.size) return;
         this.highlight(null);
@@ -543,7 +544,9 @@
 
     _onWheel(event) {
       event.preventDefault();
-      const point = this._local(event);
+      // Over the minimap, the place under the cursor is hidden: the zoom goes to the middle of the view instead.
+      const { cx, cy } = this.freeArea();
+      const point = this.minimap.contains(event.target) ? { x: cx, y: cy } : this._local(event);
       // Firefox counts in lines (1) or pages (2) instead of pixels.
       const unit = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? this.vh : 1;
       const intensity = event.ctrlKey ? 0.012 : 0.0021; // ctrlKey: pinch on a trackpad
@@ -602,6 +605,8 @@
 
     _onMove(event) {
       const point = this._local(event);
+      // Nothing is pressed any more: the button was released where we could not see it, in another window for example.
+      if (!event.buttons) this._onCancel(event);
       if (!this.pointers.has(event.pointerId)) {
         if (event.pointerType === 'mouse') this._hover(event, point);
         return;
@@ -653,9 +658,13 @@
       else this._throw(drag.samples);
     }
 
-    /** One finger left after a pinch: it goes on as a drag. */
+    /** A finger is lifted during a pinch: the last one goes on as a drag; if two are left, they go on as a pinch. */
     _endPinch() {
       this.pinch = null;
+      if (this.pointers.size > 1) {
+        this._startPinch();
+        return;
+      }
       const [rest] = this.pointers.entries();
       if (!rest) return;
       const [id, point] = rest;
@@ -671,9 +680,13 @@
       };
     }
 
+    /** The browser has taken the pointer back: the press ends without choosing anything. */
     _onCancel(event) {
-      this.pointers.delete(event.pointerId);
-      this.pinch = null;
+      if (!this.pointers.delete(event.pointerId)) return; // already ended by _onUp
+      if (this.pinch) {
+        this._endPinch();
+        return;
+      }
       this.drag = null;
       this.root.classList.remove('is-dragging');
     }
@@ -804,14 +817,25 @@
       } else if (event.key === '0') {
         this.home();
       } else if (event.key === 'Enter' || event.key === ' ') {
-        if (this.keyNav) this._emit('activate', this.focusCode, { codes: [this.focusCode] });
-        else this._startKeyNav();
+        // Not when the key is still held down from the button that has just given us the focus
+        if (!event.repeat) this._chooseWithKey();
       } else if (event.key === 'Escape' && this.keyNav) {
         this._endKeyNav();
       } else {
         return;
       }
       event.preventDefault();
+    }
+
+    _chooseWithKey() {
+      if (!this.keyNav) {
+        this._startKeyNav();
+        return;
+      }
+      // Counts as a press in the middle of the region.
+      const { x, y } = this.screenPointOf(this.focusCode);
+      const box = this.root.getBoundingClientRect();
+      this._emit('activate', this.focusCode, { codes: [this.focusCode], clientX: box.left + x, clientY: box.top + y });
     }
 
     _startKeyNav() {
@@ -822,11 +846,13 @@
       };
       const nearest = this.bySize.reduce((best, region) => (distance(region) < distance(best) ? region : best));
       this.keyNav = true;
+      this.root.classList.add('is-keynav');
       this._setFocus(nearest.code);
     }
 
     _endKeyNav() {
       this.keyNav = false;
+      this.root.classList.remove('is-keynav');
       this._setFocus(null);
     }
 
@@ -993,7 +1019,7 @@
       return { x: region.x * this.k + this.x, y: region.y * this.k + this.y };
     }
 
-    /** Position of a region on the map element, in pixels (used by the tests to click on it). */
+    /** Position of a region on the map element, in pixels. */
     screenPointOf(code) {
       return this._screenPoint(this.regions.get(code));
     }

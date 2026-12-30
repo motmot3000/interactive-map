@@ -38,6 +38,7 @@
       this.narrowQuery = global.matchMedia(NARROW);
       this.size = 'half';
       this._bindHandle();
+      this._watchKeyboard();
     }
 
     get narrow() {
@@ -132,6 +133,22 @@
     refresh() {
       this._applyHeight(true);
       this.layout('jump');
+    }
+
+    /**
+     * The keyboard of phones and tablets slides over the page without telling the layout: the end of the results would
+     * stay under it, out of reach. The sheet keeps this strip empty.
+     */
+    _watchKeyboard() {
+      const viewport = global.visualViewport;
+      if (!viewport) return;
+      const measure = () => {
+        // A page zoomed with two fingers shows less of itself too, but there is no keyboard.
+        const covered = viewport.scale > 1.01 ? 0 : global.innerHeight - viewport.offsetTop - viewport.height;
+        this.root.style.setProperty('--keyboard', `${Math.max(0, Math.round(covered))}px`);
+      };
+      viewport.addEventListener('resize', measure);
+      viewport.addEventListener('scroll', measure);
     }
 
     /* ---------------------------------------------------------------- Free area of the map */

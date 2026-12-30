@@ -140,6 +140,11 @@
         // On a phone the keyboard hides the lower half of the screen: the field and its results move to the top.
         if (sheet.narrow) sheet.resize('full', { instant: true });
       });
+      // Left empty: the map takes its place back. Not at once, or the row being pressed would slide from under the finger.
+      input.addEventListener('blur', () => setTimeout(() => {
+        const isOver = !query && !selected && document.activeElement !== input;
+        if (isOver && sheet.size === 'full') sheet.resize('half');
+      }, 300));
       input.addEventListener('keydown', (event) => {
         const first = $('.index__item', sheet.body);
         if (event.key === 'Enter' && query && first) first.click();
@@ -176,8 +181,10 @@
 
     function announceResults() {
       const { matches, guesses } = search(query);
-      const count = guesses ? 0 : matches.length;
-      announce(count ? `${count} ${plural(count, 'résultat')}` : 'Aucun résultat');
+      const count = matches.length;
+      if (!guesses) announce(`${count} ${plural(count, 'résultat')}`);
+      else if (!count) announce('Aucun résultat');
+      else announce(`Aucun résultat. Tu cherches peut-être : ${matches.map(({ code }) => nameOf(code)).join(', ')}.`);
     }
 
     /* ---------------------------------------------------------------- List */
@@ -275,8 +282,10 @@
       const inside = [...neighbors]
         .sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'fr'))
         .map((c) => `<button type="button" class="chip" data-code="${escapeHtml(c)}">${escapeHtml(nameOf(c))}</button>`);
-      const outside = neighborsOutside
-        .map((name) => `<span class="chip chip--static" title="Hors de cette carte">${escapeHtml(name)}</span>`);
+      const outside = neighborsOutside.map((name) => `
+        <span class="chip chip--static" title="Hors de cette carte">
+          ${escapeHtml(name)}<span class="sr-only"> (hors de cette carte)</span>
+        </span>`);
       return `
         <section class="card__section">
           <h3>${escapeHtml(noun.neighbors)}</h3>
@@ -342,7 +351,6 @@
       }
       const fromList = !selected;
       if (fromList) listScroll = sheet.body.scrollTop;
-      if (from !== 'list') setQuery('');
       if (selected) map.setState(selected, 'selected', false);
       selected = code;
       map.setState(code, 'selected');
@@ -365,7 +373,8 @@
       selected = null;
       map.setState(last, 'selected', false);
       renderList();
-      const row = $(`.index__item[data-code="${last}"]`, sheet.body);
+      // A region chosen on the map is not always among the results of the search.
+      const row = $(`.index__item[data-code="${last}"]`, sheet.body) || $('.index__item', sheet.body);
       if (focus && row) {
         sheet.body.scrollTop = listScroll;
         row.scrollIntoView({ block: 'nearest' });

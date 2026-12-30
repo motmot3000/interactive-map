@@ -49,10 +49,11 @@
    * HTML of a button. The click handlers find it through data-act.
    * @param {string} act
    * @param {string} label
-   * @param {{ icon?: string, className?: string }} [options] name of an icon, and extra classes (btn--primary...)
+   * @param {{ icon?: string, className?: string, disabled?: boolean }} [options] name of an icon, and extra classes
+   *   (btn--primary...)
    */
-  const buttonHtml = (act, label, { icon = '', className = '' } = {}) => `
-    <button type="button" class="btn ${className}" data-act="${act}">
+  const buttonHtml = (act, label, { icon = '', className = '', disabled = false } = {}) => `
+    <button type="button" class="btn ${className}" data-act="${act}"${disabled ? ' disabled' : ''}>
       ${icon && Atlas.icon(icon)}<span>${escapeHtml(label)}</span>
     </button>`;
 
@@ -76,13 +77,14 @@
 
   /* ------------------------------------------------------------------ Storage
    * Preferences and records stay in the visitor's browser, under the "cartes:" prefix; nothing is sent anywhere.
-   * Private windows may refuse storage: reads then give the fallback and writes are dropped, the app still works. */
+   * What the browser refuses to keep (private window, full storage) is remembered here until the page is closed. */
   const PREFIX = 'cartes:';
+  const refused = new Map();
 
   const store = {
     get(key, fallback) {
       try {
-        const saved = global.localStorage.getItem(PREFIX + key);
+        const saved = refused.get(key) ?? global.localStorage.getItem(PREFIX + key);
         return saved === null ? fallback : JSON.parse(saved);
       } catch {
         return fallback;
@@ -90,9 +92,13 @@
     },
 
     set(key, value) {
+      const text = JSON.stringify(value);
       try {
-        global.localStorage.setItem(PREFIX + key, JSON.stringify(value));
-      } catch { /* storage refused */ }
+        global.localStorage.setItem(PREFIX + key, text);
+        refused.delete(key);
+      } catch {
+        refused.set(key, text);
+      }
     },
 
     /** Every saved value whose key starts with `start`. */
@@ -107,7 +113,24 @@
     },
   };
 
-  /* ------------------------------------------------------------------ Quiz stars */
+  /* ------------------------------------------------------------------ Quiz */
+  /**
+   * Random order, every order being equally likely (Fisher-Yates). The quiz calls it through Atlas.utils: the tests
+   * replace it there to choose the questions.
+   */
+  function shuffle(list) {
+    const shuffled = [...list];
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
+  /** Is this saved value a record worth showing? It may be damaged, or come from a game without a single right answer. */
+  const isRecord = (saved) => [saved?.hits, saved?.total, saved?.time].every(Number.isFinite)
+    && saved.hits > 0 && saved.hits <= saved.total && saved.time >= 0;
+
   /** Three stars for a perfect game, two from 80 % found on the first try, one from 50 %. */
   function starsFor(hits, total) {
     const share = total ? hits / total : 0;
@@ -122,6 +145,7 @@
   };
 
   Atlas.utils = {
-    $, $$, prefersReducedMotion, nudge, escapeHtml, fold, plural, buttonHtml, format, store, starsFor, starRow,
+    $, $$, prefersReducedMotion, nudge, escapeHtml, fold, plural, buttonHtml, format, store, shuffle, isRecord, starsFor,
+    starRow,
   };
 })(window);
