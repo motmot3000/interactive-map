@@ -1,11 +1,23 @@
-// Génère les fonds de carte SVG (Europe, Suisse, France) à partir de données ouvertes,
-// les injecte dans maps/<carte>/index.html entre <!-- carte:debut --> et <!-- carte:fin -->,
-// puis écrit les vignettes de la page d'accueil dans assets/img/.
+// Builds the SVG maps (Europe, Switzerland, France) from open data, writes them in maps/<map>/index.html between
+// <!-- map:start --> and <!-- map:end -->, then writes the thumbnails of the home page in assets/img/.
 //
-//   npm install && npm run sources && npm run build        (ou : node build.mjs europe)
+//   npm install && npm run sources && npm run build        (or: node build.mjs europe)
+//   PREVIEW=/some/folder node build.mjs europe             (writes standalone SVG files there, the site is not touched)
 //
-// Sources : Natural Earth 1:10m (domaine public, point de vue de la France), swiss-maps
-// (OFS/swisstopo, limites généralisées 2026), france-geojson (IGN Admin Express COG, Licence Ouverte).
+// Sources: Natural Earth 1:10m (public domain, French point of view), swiss-maps (FSO/swisstopo, generalised boundaries
+// 2026), france-geojson (IGN Admin Express COG, Licence Ouverte).
+//
+// What the page expects from the SVG (read by assets/js/atlas-map.js):
+//   svg       data-width, data-height   size of the drawing, in its own units
+//             data-home                 "x y width height" of the country, framed at the start
+//             data-km                   km per unit, for the scale bar
+//   .region   data-code                 key of the region in data.js
+//             data-tint                 pastel of the political atlas, 0 to 4
+//             data-lx, data-ly          where the name goes
+//             data-neighbors            codes of the neighbours, separated by spaces
+//             data-neighbors-ctx        names of the neighbours outside the map, separated by |
+//   .ctx      data-name                 neighbouring country
+//   script.map-annotations              names of seas, lakes and neighbours: [{ text, kind, rank, x, y }]
 import mapshaper from 'mapshaper';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -20,7 +32,7 @@ const SWISS = path.join(path.dirname(require.resolve('swiss-maps/package.json'))
 
 const NE_COUNTRIES = path.join(SRC, 'ne_countries_fra/ne_10m_admin_0_countries_fra.shp');
 const NE_LAKES = path.join(SRC, 'ne_lakes/ne_10m_lakes.shp');
-const DEPARTEMENTS = path.join(SRC, 'departements.geojson');
+const DEPARTMENTS = path.join(SRC, 'departements.geojson');
 
 const PROJ = {
   europe: '+proj=laea +lat_0=52 +lon_0=10 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs',
@@ -29,9 +41,9 @@ const PROJ = {
   monde: '+proj=eqearth +lon_0=0 +datum=WGS84 +units=m +no_defs',
 };
 
-// Taux de simplification (Visvalingam pondéré) : netteté au zoom contre poids de la page.
+// Share of the points that is kept (weighted Visvalingam): sharpness when zoomed in against weight of the page.
 const SIMPLIFY = { europe: 6, france: 8, franceContext: 9, suisse: 35, suisseContext: 12 };
-// Paliers du contexte (mètres projetés) : près du pays, puis au loin ; îles retenues (m²).
+// Neighbouring countries: detail near the map, then far from it (projected metres), and smallest islands kept (m²).
 const env = (k, d) => Number(process.env[k] || d);
 const TIERS = {
   europe: { interval: env('EU_NEAR', 4000), far: env('EU_FAR', 20000), islands: 150e6, farIslands: 3000e6 },
@@ -40,8 +52,8 @@ const TIERS = {
 };
 const WIDTH = 1000;
 
-// Atlas politique : cinq teintes pastel, attribuées pour que deux régions voisines ne se ressemblent jamais.
-// (Mêmes valeurs que --tint-0 à --tint-4 dans assets/css/base.css.)
+// Political atlas: five pastel tints, given so that two neighbours never look alike.
+// Same values as --tint-0 to --tint-4 in assets/css/base.css.
 const TINTS = ['#f3d27f', '#f2a98d', '#a9d38f', '#c6b3e3', '#ecb6d1'];
 function tintRegions(codes, neighbors) {
   const near = (c) => (neighbors[c] || []).filter((n) => codes.includes(n));
@@ -59,7 +71,7 @@ function tintRegions(codes, neighbors) {
   return tint;
 }
 
-// Méridiens et parallèles, projetés et coupés au cadre (pas en degrés).
+// Meridians and parallels, projected and clipped to the frame. interval in degrees.
 async function graticule(proj, frame, interval, tolerance) {
   const out = await ms([
     `-graticule interval=${interval}`,
@@ -77,8 +89,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 const round = (n) => Math.round(Number(n) * 10) / 10;
 const list = (codes) => JSON.stringify(codes).replace(/"/g, "'");
 
-// Simplification « cuite » dans chaque passe : chaque source garde son propre taux.
-// (Plusieurs -simplify sur un même jeu de données partagent les arcs et se cumulent.)
+// Each source is simplified in its own pass, to keep its own rate: several -simplify on the same dataset share their arcs
+// and add up.
 const simplifyCmd = (pct, islands = 0) => [
   pct ? `-simplify ${pct}% weighted keep-shapes` : '',
   islands ? `-filter-islands min-area=${islands} remove-empty` : '',
@@ -101,9 +113,8 @@ const grow = ([x1, y1, x2, y2], f) => {
   return [x1 - dx, y1 - dy, x2 + dx, y2 + dy];
 };
 
-// Simplification par paliers : plein détail autour du pays (near), trait grossier au loin, pour que le fond qui
-// remplit tout l'écran pèse peu. Les deux morceaux de chaque pays partagent leurs arcs : ils se recollent sans
-// couture. interval en mètres projetés, surfaces d'îles en m².
+// Full detail around the country (near), coarse lines far from it: the background that fills the screen stays light. The two
+// parts of each country share their arcs, so they join without a seam. interval in projected metres, islands in m².
 async function tiered(geojson, near, { interval, far, islands, farIslands }) {
   const out = await ms([
     '-i countries.json near.json combine-files',
@@ -132,7 +143,7 @@ function pointsGeoJSON(points) {
   });
 }
 
-// Projette des points lon/lat dans le système de la carte.
+// Projects lon/lat points into the system of the map.
 async function projectPoints(points, proj) {
   const out = await ms(`-i points.json -proj ${JSON.stringify(proj)} -o format=geojson projected.json`, {
     'points.json': pointsGeoJSON(points),
@@ -140,9 +151,8 @@ async function projectPoints(points, proj) {
   return toText(out['projected.json']);
 }
 
-// Réécrit un tracé de mapshaper (« M x y x y … Z », coordonnées absolues) en coordonnées relatives sans
-// espaces inutiles. Les valeurs sont des multiples de la précision : les écarts, calculés en entiers,
-// restent exacts, donc les frontières communes coïncident toujours.
+// Rewrites a mapshaper path ("M x y x y ... Z", absolute) in relative coordinates, without useless spaces. The values are
+// multiples of the precision and the differences are computed on integers: they stay exact, so shared borders still match.
 function compactPath(d, precision) {
   const dec = precision >= 1 ? 0 : Math.ceil(-Math.log10(precision) - 1e-9);
   const f = 10 ** dec;
@@ -169,7 +179,7 @@ function compactPath(d, precision) {
     if (/[A-Za-z]/.test(t)) {
       if (t === 'Z' || t === 'z') { cmd('z'); cx = sx; cy = sy; }
       else if (t === 'M' || t === 'L') mode = t;
-      else throw new Error(`Commande de tracé inattendue : ${t}`);
+      else throw new Error(`Unexpected path command: ${t}`);
       i += 1;
       continue;
     }
@@ -195,7 +205,7 @@ function compactPath(d, precision) {
   return out;
 }
 
-// Lit un SVG produit par mapshaper et renvoie ses couches.
+// Reads the layers of an SVG written by mapshaper.
 function parseSvg(svg) {
   const viewBox = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number);
   const layers = {};
@@ -215,7 +225,7 @@ function parseSvg(svg) {
   return { width: viewBox[2], height: viewBox[3], layers };
 }
 
-// Voisins : deux entités qui partagent au moins deux sommets (arcs communs après simplification).
+// Neighbours: two shapes that share at least two points, once simplified. One shared point is only a corner.
 function computeNeighbors(...collections) {
   const owners = new Map();
   const names = {};
@@ -255,9 +265,8 @@ function computeNeighbors(...collections) {
   return { neighbors, names };
 }
 
-// home : la boîte du pays (vue de départ) ; frame : l'étendue dessinée, bien plus grande, pour que la carte
-// remplisse tout l'écran sans bord visible. La largeur garde la même précision (unités par km) quelle que soit
-// la taille du cadre.
+// home: box of the country, framed at the start. frame: what is drawn, much larger, so that the map fills every screen
+// without a visible edge. The width follows the frame, to keep the same precision (units per km) whatever its size.
 async function composeSvg({ frame, home = frame, layers, width = WIDTH, simplify = 0, svgData = 'name,text,kind,rank', precision = 0.1, clip = false }) {
   const inputs = { 'frame.json': frameGeoJSON(frame) };
   const names = ['frame'];
@@ -351,7 +360,7 @@ function renderMap(id, parsed, { seaClass = 'map-sea', underlayClass = 'land-und
   return lines.join('\n');
 }
 
-// Vignette autonome (page d'accueil) : styles en ligne, sans interaction.
+// Standalone thumbnail for the home page: styles included, no interaction.
 function renderPlate(id, parsed, { landSea = false, underlay = 'u', neighbors = null } = {}) {
   const { width, height, layers } = parsed;
   const tint = neighbors ? tintRegions((layers.regions || []).map((p) => p.id), neighbors) : null;
@@ -381,7 +390,7 @@ async function replaceBetween(file, start, end, markup) {
   const html = await readFile(file, 'utf8');
   const a = html.indexOf(start);
   const b = html.indexOf(end);
-  if (a === -1 || b === -1) throw new Error(`Marqueurs ${start} absents dans ${file}`);
+  if (a === -1 || b === -1) throw new Error(`${start} not found in ${file}`);
   await writeFile(file, html.slice(0, a + start.length) + '\n' + markup + '\n' + html.slice(b));
 }
 
@@ -393,12 +402,12 @@ async function inject(id, markup) {
       .replace('<svg class="map-svg"', `<svg class="map-svg" viewBox="0 0 ${w} ${h}"`)
       .replace('<defs>', PREVIEW_CSS + '<defs>');
     await writeFile(path.join(process.env.PREVIEW, `${id}.svg`), svg);
-    console.log(`${id} : aperçu ${(Buffer.byteLength(markup) / 1024).toFixed(0)} Ko`);
+    console.log(`${id}: preview, ${(Buffer.byteLength(markup) / 1024).toFixed(0)} KB`);
     return;
   }
   const file = path.join(root, 'maps', id, 'index.html');
-  await replaceBetween(file, '<!-- carte:debut -->', '<!-- carte:fin -->', markup);
-  console.log(`${id} : ${(Buffer.byteLength(markup) / 1024).toFixed(0)} Ko injectés dans ${path.relative(root, file)}`);
+  await replaceBetween(file, '<!-- map:start -->', '<!-- map:end -->', markup);
+  console.log(`${id}: ${(Buffer.byteLength(markup) / 1024).toFixed(0)} KB written in ${path.relative(root, file)}`);
 }
 
 async function writePlate(id, svg) {
@@ -406,7 +415,7 @@ async function writePlate(id, svg) {
     ? path.join(process.env.PREVIEW, `plaque-${id}.svg`)
     : path.join(root, 'assets', 'img', `plaque-${id}.svg`);
   await writeFile(target, svg);
-  console.log(`vignette ${id} : ${(Buffer.byteLength(svg) / 1024).toFixed(0)} Ko`);
+  console.log(`${id}: thumbnail, ${(Buffer.byteLength(svg) / 1024).toFixed(0)} KB`);
 }
 
 // ---------------------------------------------------------------- Europe
@@ -461,7 +470,7 @@ async function buildEurope() {
   ], PROJ.europe);
   const { neighbors, names } = computeNeighbors(regions, context);
   const grid = await graticule(PROJ.europe, frame, 10, 2500);
-  // Précision fine : le Vatican (0,44 km²) disparaîtrait à 0,1 unité.
+  // Fine precision: at 0.1 unit, the Vatican (0.44 km²) would vanish.
   const parsed = await composeSvg({ frame, home, layers: { graticule: grid, context, regions, annotations }, precision: 0.02 });
   await inject('europe', renderMap('europe', parsed, { neighbors, names, playable: EUROPE }));
   const plate = await composeSvg({ frame: home, layers: { graticule: grid, context, regions }, width: 600, simplify: 18, svgData: '', precision: 0.5, clip: true });
@@ -473,7 +482,7 @@ async function buildFrance() {
   const home = [30000, 6000000, 1310000, 7150000];
   const frame = [-800000, 5000000, 2400000, 8150000];
   const deps = await ms([
-    `-i ${DEPARTEMENTS}`,
+    `-i ${DEPARTMENTS}`,
     "-filter \"code.indexOf('97') != 0\"",
     '-each "name = nom"',
     `-proj ${JSON.stringify(PROJ.france)}`,
@@ -554,9 +563,11 @@ async function buildFrance() {
   await writePlate('france', renderPlate('france', plate, { neighbors }));
 }
 
-// ---------------------------------------------------------------- Suisse
+// ---------------------------------------------------------------- Switzerland
+// In the order of the ids of swiss-maps, which start at 1.
 const CANTONS = ['', 'ZH', 'BE', 'LU', 'UR', 'SZ', 'OW', 'NW', 'GL', 'ZG', 'FR', 'SO', 'BS', 'BL', 'SH', 'AR', 'AI', 'SG',
   'GR', 'AG', 'TG', 'TI', 'VD', 'VS', 'NE', 'GE', 'JU'];
+// French name and rank (1: always shown, 2 and 3: once zoomed in) of the lakes.
 const LAKES_FR = {
   'Greifensee': ['Lac de Greifen', 3],
   'Zürichsee': ['Lac de Zurich', 1],
@@ -582,7 +593,7 @@ const LAKES_FR = {
   'Lac Léman': ['Lac Léman', 1],
 };
 
-async function buildSuisse() {
+async function buildSwitzerland() {
   const home = [2468000, 1058000, 2852000, 1312000];
   const frame = [2250000, 700000, 3200000, 1680000];
   const cantons = await ms([
@@ -609,7 +620,8 @@ async function buildSuisse() {
     '-o format=geojson countries.json',
   ].join(' '));
   const all = await tiered(toText(raw['countries.json']), grow(home, 0.2), TIERS.suisse);
-  // La Suisse de Natural Earth, peinte comme les voisins sous les cantons : bouche les liserés entre les deux tracés.
+  // Switzerland as drawn by Natural Earth, painted like the neighbours under the cantons: it fills the hairline gaps
+  // between the two outlines.
   const ne = await ms([
     '-i all.json',
     "-filter \"code == 'CH'\" + name=underlay",
@@ -659,8 +671,8 @@ async function buildSuisse() {
   await writePlate('suisse', renderPlate('suisse', plate, { landSea: true, underlay: 'uc', neighbors }));
 }
 
-// ---------------------------------------------------------------- Monde (vignette « bientôt »)
-async function buildMonde() {
+// ---------------------------------------------------------------- World (thumbnail only, the map is to come)
+async function buildWorld() {
   const out = await ms([
     `-i ${NE_COUNTRIES}`,
     "-filter \"CONTINENT != 'Antarctica'\"",
@@ -677,7 +689,7 @@ async function buildMonde() {
     const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
     for (const poly of polys) for (const [x, y] of poly[0]) { xs.push(x); ys.push(y); }
   }
-  // Format 4:3 comme les autres planches de l'accueil : la mer complète en haut et en bas.
+  // 4:3 like the other thumbnails: sea is added at the top and at the bottom.
   const pad = 250000;
   const x1 = Math.min(...xs) - pad;
   const x2 = Math.max(...xs) + pad;
@@ -689,7 +701,7 @@ async function buildMonde() {
 }
 
 const only = process.argv.slice(2);
-const builds = { europe: buildEurope, france: buildFrance, suisse: buildSuisse, monde: buildMonde };
+const builds = { europe: buildEurope, france: buildFrance, suisse: buildSwitzerland, monde: buildWorld };
 for (const [id, fn] of Object.entries(builds)) {
   if (only.length && !only.includes(id)) continue;
   await fn();

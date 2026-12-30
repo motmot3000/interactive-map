@@ -2,7 +2,7 @@
   "name": "cartes-interactives-fonds",
   "private": true,
   "type": "module",
-  "description": "Génère les fonds de carte SVG des Cartes interactives à partir de données ouvertes.",
+  "description": "Builds the SVG maps of Cartes interactives from open data.",
   "scripts": {
     "sources": "node sources.mjs",
     "build": "node build.mjs"
