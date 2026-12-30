@@ -1,6 +1,6 @@
 // Explore mode: map, search, list, cards, keyboard, Back button.
 import {
-  test, assert, assertEqual, clickAt, openMap, settle, pointOf, pressRegion, cardTitle, url,
+  test, assert, assertEqual, announced, back, clickAt, openMap, settle, pointOf, pressRegion, startQuiz, cardTitle, url,
 } from '../harness.mjs';
 
 const results = (page) => page.locator('.index__item .index__name').allTextContents();
@@ -35,18 +35,32 @@ test('Explore: a region opens its card, and a neighbour opens the next one', asy
   assert(page.url().endsWith('#38'), 'the address does not follow the neighbour');
 });
 
+test('Explore: the neighbours outside the map are named, and said to be outside', async (page) => {
+  const cases = {
+    europe: ['TR', ['Bulgarie', 'Grèce'], ['Arménie', 'Azerbaïdjan', 'Géorgie', 'Irak', 'Iran', 'Syrie']],
+    suisse: ['GE', ['Vaud'], ['France']],
+    france: ['54', ['Bas-Rhin', 'Meuse', 'Moselle', 'Vosges'], ['Belgique', 'Luxembourg']],
+  };
+  for (const [map, [code, inside, outside]] of Object.entries(cases)) {
+    await openMap(page, map, `#${code}`);
+    assertEqual(await page.locator('.card button.chip').allInnerTexts(), inside, `neighbours of ${code}`);
+    const texts = (await page.locator('.card .chip--static').allTextContents()).map((text) => text.trim());
+    assertEqual(texts, outside.map((name) => `${name} (hors de cette carte)`), `outside neighbours of ${code}`);
+  }
+});
+
 test('Explore: a short slip of the hand is still a click, a real drag is not', async (page) => {
   await openMap(page, 'europe');
   const { x, y } = await pointOf(page, 'FR');
   // Sent from inside the page: the slip must be quick, however busy the machine is.
   await page.evaluate(({ x: clientX, y: clientY }) => {
     const shape = document.elementFromPoint(clientX, clientY);
-    const send = (type, slip) => shape.dispatchEvent(new PointerEvent(type, {
-      bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, clientX: clientX + slip, clientY: clientY + slip / 2,
+    const send = (type, slip, buttons) => shape.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons, clientX: clientX + slip, clientY: clientY + slip / 2,
     }));
-    send('pointerdown', 0);
-    [3, 6, 8].forEach((slip) => send('pointermove', slip));
-    send('pointerup', 8);
+    send('pointerdown', 0, 1);
+    [3, 6, 8].forEach((slip) => send('pointermove', slip, 1));
+    send('pointerup', 8, 0);
   }, { x, y });
   assertEqual(await cardTitle(page), 'France', 'card after a shaky press');
   await page.keyboard.press('Escape');
@@ -129,6 +143,44 @@ test('Explore: the minimap moves the map', async (page) => {
   assertEqual(await cardTitle(page), 'Finistère', 'card, untouched by a click on the minimap');
 });
 
+test('Explore: the wheel over the minimap zooms in the middle of the view', async (page) => {
+  await openMap(page, 'europe');
+  await page.click('[data-action="zoom-in"]');
+  await page.click('[data-action="zoom-in"]');
+  await settle(page);
+  await page.waitForTimeout(300);
+  const middle = () => page.evaluate(() => {
+    const { map } = window.Atlas.app;
+    const { cx, cy } = map.freeArea();
+    return [Math.round((cx - map.x) / map.k), Math.round((cy - map.y) / map.k)];
+  });
+  const before = { zoom: await zoom(page), middle: await middle() };
+  const box = await page.locator('.minimap').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, -240);
+  await page.waitForFunction((k) => window.Atlas.app.map.k / window.Atlas.app.map.k0 > k * 1.2, before.zoom);
+  await settle(page);
+  assertEqual(await middle(), before.middle, 'place in the middle');
+});
+
+test('Explore: the map lets go of a button released in another window', async (page) => {
+  await openMap(page, 'europe');
+  const moved = await page.evaluate(() => {
+    const { map } = window.Atlas.app;
+    const shape = document.getElementById('r-FR');
+    const box = shape.getBoundingClientRect();
+    const send = (type, dx, buttons) => shape.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons, clientX: box.left + 40 + dx, clientY: box.top + 40,
+    }));
+    send('pointerdown', 0, 1);
+    send('pointermove', 30, 1);
+    const before = map.x;
+    send('pointermove', 130, 0);
+    return map.x - before;
+  });
+  assertEqual(moved, 0, 'movement without a button pressed');
+});
+
 test('Explore: a drag takes over from a map that is still moving', async (page) => {
   await openMap(page, 'europe');
   await page.click('.index__item[data-code="AT"]');
@@ -178,6 +230,28 @@ test('Search: misspelled names are guessed, and an empty result offers a way out
   await page.click('[data-act="reset"]');
   assertEqual((await results(page)).length, 47, 'rows of the whole list');
   assertEqual(await page.inputValue('.search input'), '', 'search field');
+});
+
+test('Search: what is suggested is also said to screen readers', async (page) => {
+  await openMap(page, 'europe');
+  for (const [text, expected] of [
+    ['portugual', 'Aucun résultat. Tu cherches peut-être : Portugal.'], ['zzzz', 'Aucun résultat'], ['berlin', '1 résultat'],
+  ]) {
+    await page.fill('.search input', text);
+    assertEqual(await announced(page), expected, `announcement for "${text}"`);
+  }
+});
+
+test('Search: a card opened from the map leads back to the results', async (page) => {
+  await openMap(page, 'europe');
+  await page.fill('.search input', 'port');
+  const found = await results(page);
+  for (const code of ['PT', 'DE']) { // Germany is not among the results
+    await pressRegion(page, code);
+    assertEqual((await page.textContent('[data-act="back"]')).trim(), 'Retour aux résultats', `button after ${code}`);
+    await page.click('[data-act="back"]');
+    assertEqual([await page.inputValue('.search input'), await results(page)], ['port', found], `search after ${code}`);
+  }
 });
 
 test('List: names are written in full', async (page) => {
@@ -261,6 +335,29 @@ test('Address: a link opens its card or the quiz, and a broken one opens the lis
   await page.goto('about:blank');
   await openMap(page, 'france', '#quiz');
   assert(await page.isVisible('[data-act="start"]'), 'the quiz does not open');
+});
+
+test('Address: Back to a broken address shows the list, not the last card', async (page) => {
+  await openMap(page, 'europe', '#99');
+  await page.click('.index__item[data-code="FR"]');
+  await back(page);
+  await page.waitForFunction(() => window.location.hash === '#99');
+  assertEqual(await cardTitle(page), null, 'card');
+});
+
+test('Keyboard: the first link leads to the list, to the quiz, or to the map during a game', async (page) => {
+  const follow = async () => {
+    const text = await page.textContent('.skip-link');
+    await page.focus('.skip-link');
+    await page.keyboard.press('Enter');
+    return [text, await page.evaluate(() => document.activeElement.closest('.search, .setup, .map-view')?.className)];
+  };
+  await openMap(page, 'europe');
+  assertEqual(await follow(), ['Aller à la liste des pays', 'search'], 'list');
+  await page.click('button[data-mode="quiz"]');
+  assertEqual(await follow(), ['Aller au quiz', 'setup'], 'settings');
+  await startQuiz(page);
+  assertEqual(await follow(), ['Aller au quiz', 'map-view'], 'game');
 });
 
 test('Keyboard: region by region on the map, then into the list and back', async (page) => {

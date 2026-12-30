@@ -1,6 +1,7 @@
 // Phone: touch, bottom sheet, small countries.
 import {
-  test, assert, assertEqual, openMap, settle, pointOf, pressRegion, startQuiz, gameState, answerRight, cardTitle, PHONE,
+  test, assert, assertEqual, back, openMap, settle, pointOf, pressRegion, startQuiz, gameState, answerRight, cardTitle,
+  PHONE,
 } from '../harness.mjs';
 
 const KEYBOARD_HEIGHT = 330; // px covered by a phone keyboard
@@ -58,6 +59,61 @@ test('Phone: two fingers zoom around their middle, and are not taken for a tap',
   assertEqual(await cardTitle(page), null, 'card');
 }, PHONE);
 
+test('Phone: a palm that touches the screen does not interrupt two fingers', async (page) => {
+  await openMap(page, 'europe');
+  const zooms = await page.evaluate(() => {
+    const { map } = window.Atlas.app;
+    const box = map.root.getBoundingClientRect();
+    const middle = map.screenPointOf('FR');
+    const send = (type, pointerId, dx, dy = 0) => document.getElementById('r-FR').dispatchEvent(new PointerEvent(type, {
+      bubbles: true, pointerId, pointerType: 'touch', buttons: type === 'pointerup' ? 0 : 1,
+      clientX: box.left + middle.x + dx, clientY: box.top + middle.y + dy,
+    }));
+    const start = map.k;
+    send('pointerdown', 1, -30);
+    send('pointerdown', 2, 30);
+    send('pointerdown', 3, 0, 80);
+    send('pointerup', 3, 0, 80);
+    send('pointermove', 1, -60);
+    send('pointermove', 2, 60);
+    const zoomed = map.k / start;
+    send('pointercancel', 1, -60);
+    const before = map.x;
+    send('pointermove', 2, 80); // the finger that is left moves the map
+    const moved = map.x - before;
+    send('pointerup', 2, 80);
+    return [Math.round(zoomed * 100) / 100, Math.round(moved), map.pointers.size];
+  });
+  assertEqual(zooms, [2, 20, 0], 'zoom, movement and fingers left');
+}, PHONE);
+
+test('Phone: a double tap on "Suivant" does not skip a question', async (page) => {
+  await openMap(page, 'europe');
+  await startQuiz(page, { queue: ['FR', 'ES', 'IT'] });
+  await page.tap('[data-act="skip"]');
+  await page.waitForTimeout(500);
+  const box = await page.locator('[data-act="next"]').boundingBox();
+  for (let i = 0; i < 2; i += 1) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  const { index, phase } = await gameState(page);
+  assertEqual([index, phase], [1, 'question'], 'question on screen');
+}, PHONE);
+
+test('Phone: the last results can be brought above the keyboard', async (page) => {
+  await openMap(page, 'europe');
+  await page.tap('.search input');
+  // No keyboard here: the browser is told that one has just opened.
+  const bottom = await page.evaluate((keyboard) => {
+    Object.defineProperty(window.visualViewport, 'height', { value: window.innerHeight - keyboard });
+    window.visualViewport.dispatchEvent(new Event('resize'));
+    const rows = document.querySelectorAll('.index__item');
+    const last = rows[rows.length - 1];
+    last.scrollIntoView({ block: 'end' });
+    return last.getBoundingClientRect().bottom;
+  }, KEYBOARD_HEIGHT);
+  const { height } = page.viewportSize();
+  assert(bottom <= height - KEYBOARD_HEIGHT, `last result at ${bottom} px, under the keyboard`);
+}, PHONE);
+
 test('Phone: the search moves above the keyboard', async (page) => {
   await openMap(page, 'europe');
   await page.tap('.search input');
@@ -70,6 +126,28 @@ test('Phone: the search moves above the keyboard', async (page) => {
   assertEqual([await cardTitle(page), await sheetSize(page)], ['Pologne', 'half'], 'card and sheet after the choice');
   const { y } = await pointOf(page, 'PL');
   assert(y < await sheetTop(page), 'the country is hidden by the sheet');
+}, PHONE);
+
+test('Phone: a search left empty gives its place back to the map, the results stay', async (page) => {
+  await openMap(page, 'europe');
+  const leaveField = async () => {
+    await page.tap('.index__hint, .index__meta >> visible=true');
+    await page.waitForTimeout(700);
+  };
+  await page.tap('.search input');
+  assertEqual(await sheetSize(page), 'full', 'size during the search');
+  await leaveField();
+  assertEqual(await sheetSize(page), 'half', 'size after a search left empty');
+
+  await page.tap('.search input');
+  await page.tap('.index__item[data-code="AT"]'); // the row must not slide from under the finger
+  assertEqual(await cardTitle(page), 'Autriche', 'card');
+  await page.tap('[data-act="back"]');
+
+  await page.tap('.search input');
+  await page.keyboard.type('po');
+  await leaveField();
+  assertEqual(await sheetSize(page), 'full', 'size with results to read');
 }, PHONE);
 
 test('Phone: the sheet follows the finger, and its handle folds it', async (page) => {
@@ -142,7 +220,7 @@ test('Phone: the Back gesture does not end a game', async (page) => {
   await openMap(page, 'europe');
   await startQuiz(page, { queue: ['FR', 'ES', 'PL'] });
   await answerRight(page);
-  await page.goBack();
+  await back(page);
   await page.waitForSelector('[data-act="resume"]');
   await pressRegion(page, 'DE'); // a press on the map goes back to the game, and is not an answer
   const { status, index, tries } = await gameState(page);

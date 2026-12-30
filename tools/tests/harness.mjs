@@ -66,12 +66,29 @@ export async function pressRegion(page, code) {
   else await page.mouse.click(x, y);
 }
 
-/** Clicks where an element is, as a hand would, even if something transparent lies over it. */
-export async function clickAt(page, selector) {
+const middleOf = async (page, selector) => {
   const element = page.locator(selector);
   await element.scrollIntoViewIfNeeded();
   const { x, y, width, height } = await element.boundingBox();
-  await page.mouse.click(x + width / 2, y + height / 2);
+  return [x + width / 2, y + height / 2];
+};
+
+/** Clicks where an element is, as a hand would, even if something transparent lies over it. */
+export const clickAt = async (page, selector) => page.mouse.click(...await middleOf(page, selector));
+
+/** Presses a button from inside the page, at once: for the tests that do not look at how one presses it. */
+export const press = (page, selector) => page.evaluate((s) => document.querySelector(s).click(), selector);
+
+/** Two quick clicks at the same place: the second one falls on whatever the first has put there. */
+export const doubleClickAt = async (page, selector) => page.mouse.dblclick(...await middleOf(page, selector), { delay: 30 });
+
+/** The Back button. During a game the app comes back at once: page.goBack() would wait for a page that never loads. */
+export const back = (page) => page.evaluate(() => { setTimeout(() => window.history.back()); });
+
+/** What the app tells screen readers, once it has been said. */
+export async function announced(page) {
+  await page.waitForTimeout(60);
+  return page.textContent('.live');
 }
 
 /** Title of the open card, or null when the list is shown. */
@@ -82,15 +99,17 @@ export async function startQuiz(page, { type, length, queue } = {}) {
   await page.click('button[data-mode="quiz"]');
   if (type) await page.click(`[data-type="${type}"]`);
   if (length) await page.click(`[data-length="${length}"]`);
-  // Shuffling is made predictable: the questions come out in the order of the map.
-  if (queue) await page.evaluate((codes) => { window.testQueue = codes; }, queue);
-  await page.click('[data-act="start"]');
   if (queue) {
-    await page.evaluate(() => {
-      const { game } = window.Atlas.app.quiz;
-      game.queue.splice(0, game.queue.length, ...window.testQueue);
-    });
+    await page.evaluate((codes) => {
+      const { utils } = window.Atlas;
+      const { shuffle } = utils;
+      utils.shuffle = () => {
+        utils.shuffle = shuffle; // this game only
+        return [...codes];
+      };
+    }, queue);
   }
+  await page.click('[data-act="start"]');
   await settle(page);
 }
 
@@ -145,19 +164,38 @@ function serve() {
   return new Promise((resolve) => { server.listen(0, '127.0.0.1', () => resolve(server)); });
 }
 
+/** People look before they press again. The app takes two presses at the same place within 400 ms for a double click. */
+function pressCalmly(page) {
+  const { click } = page;
+  let last = 0;
+  page.click = async (...args) => {
+    await page.waitForTimeout(Math.max(0, last + 450 - Date.now()));
+    await click.apply(page, args);
+    last = Date.now();
+  };
+}
+
+/** What went wrong, and the line of the test where it did. */
+function describeFailure({ message, stack = '' }) {
+  const line = stack.split('\n').find((frame) => frame.includes('/specs/'));
+  return [...message.split('\n').slice(0, 10), line?.trim()].filter(Boolean).join('\n       ');
+}
+
 async function runTest(browser, { name, run, device }) {
   const context = await browser.newContext({ reducedMotion: 'no-preference', ...device });
   const page = await context.newPage();
+  pressCalmly(page);
   const errors = [];
-  page.on('pageerror', (error) => errors.push(String(error)));
+  page.on('pageerror', (error) => errors.push(error.stack || String(error)));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   const start = Date.now();
   let failure = null;
   try {
     await run(page);
+    await page.waitForTimeout(50); // the last errors take a moment to come out of the page
     assert(!errors.length, `errors in the console: ${errors.join(' | ')}`);
   } catch (error) {
-    failure = error.message.split('\n')[0];
+    failure = describeFailure(error);
   }
   await context.close();
   return { name, failure, time: Date.now() - start };

@@ -17,6 +17,8 @@ test('Home: welcome message, then the maps', async (page) => {
     return statuses.filter(([, status]) => status !== 200).map(([file]) => file);
   });
   assertEqual(missing, [], 'missing files');
+  const names = (await page.locator('.plate__open').allTextContents()).map((text) => text.trim());
+  assertEqual(names, ["Ouvrir la carte de l'Europe", 'Ouvrir la carte de la Suisse', 'Ouvrir la carte de la France'], 'links read aloud');
 });
 
 test('Home: the whole card opens its map', async (page) => {
@@ -55,7 +57,7 @@ for (const [map, count] of MAPS) {
   test(`Data: ${map} has ${count} complete regions`, async (page) => {
     await openMap(page, map);
     const report = await page.evaluate(async () => {
-      const { regions, flags } = window.ATLAS_MAP;
+      const { regions, flags, facts } = window.ATLAS_MAP;
       const drawn = [...document.querySelectorAll('.map-svg .region')].map((el) => el.dataset.code);
       const withFlag = Object.keys(regions).filter((code) => regions[code].flag);
       const statuses = await Promise.all(withFlag.map(async (code) => (await fetch(flags + regions[code].flag)).status));
@@ -64,12 +66,27 @@ for (const [map, count] of MAPS) {
         withoutShape: Object.keys(regions).filter((code) => !drawn.includes(code)),
         withoutCard: drawn.filter((code) => !regions[code]),
         withoutFlagFile: withFlag.filter((code, i) => statuses[i] !== 200),
-        incomplete: Object.keys(regions).filter((code) => {
-          const { name, capital, population, area } = regions[code];
-          return !name || !capital || !population || !area;
-        }),
+        // Every fact shown on the card, except the year of entry of the countries that are not in the European Union
+        incomplete: Object.keys(regions).filter((code) => ['name', ...facts.map(({ key }) => key)]
+          .some((key) => key !== 'eu' && !regions[code][key])),
       };
     });
     assertEqual(report, { drawn: count, withoutShape: [], withoutCard: [], withoutFlagFile: [], incomplete: [] }, 'regions');
+  });
+
+  test(`Data: the neighbours of ${map} and the names on the map are right`, async (page) => {
+    await openMap(page, map);
+    const report = await page.evaluate(() => {
+      const { regions, notes } = window.Atlas.app.map;
+      const around = new Set([...document.querySelectorAll('.map-svg .ctx')].map((el) => el.dataset.name));
+      const problems = [];
+      regions.forEach(({ code, neighbors, neighborsOutside }) => {
+        neighbors.filter((other) => !regions.get(other)?.neighbors.includes(code)).forEach((other) => problems.push(`${code} -> ${other}`));
+        neighborsOutside.filter((name) => !around.has(name)).forEach((name) => problems.push(`${code} -> ${name}, not drawn`));
+      });
+      const names = [...around, ...notes.map(({ text }) => text)];
+      return { problems, encoded: names.filter((name) => /&#?\w+;/.test(name)) };
+    });
+    assertEqual(report, { problems: [], encoded: [] }, 'neighbours, and names such as "Mer d&apos;Irlande"');
   });
 }
