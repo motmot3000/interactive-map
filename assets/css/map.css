@@ -1,4 +1,10 @@
-/* Cartes interactives — écran de carte : bande de carte ancienne, atlas d'école plein écran, carnet de bord. */
+/*
+ * Cartes interactives — map page: top bar, map, and what is written on it.
+ *
+ *   map.css    this file: layout, top bar, drawing, names, markers, pins, zoom buttons, scale bar, minimap
+ *   sheet.css  the notebook on the right (at the bottom on phones): list, cards, quiz settings, report
+ *   quiz.css   the bar shown at the top of the map during a game
+ */
 
 html,
 body.app {
@@ -14,7 +20,7 @@ body.app {
   overscroll-behavior: none;
 }
 
-/* ---------------------------------------------------------------- Bande haute : la carte ancienne de la v1 */
+/* ---------------------------------------------------------------- Top bar: a strip of the old map */
 .topbar {
   position: relative;
   z-index: 30;
@@ -23,7 +29,7 @@ body.app {
   align-items: center;
   gap: 12px;
   height: 62px;
-  padding: 0 14px 0 10px;
+  padding: 0 max(14px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
   border-bottom: 2px solid var(--gold);
   background-image:
     radial-gradient(135% 120% at 50% 40%, rgba(15, 23, 42, 0.2) 0%, rgba(15, 23, 42, 0.5) 55%, rgba(15, 23, 42, 0.68) 85%),
@@ -38,7 +44,6 @@ body.app {
   min-width: 0;
 }
 
-/* Bouton rond « accueil », comme dans la v1 */
 .topbar__back {
   display: inline-flex;
   align-items: center;
@@ -95,7 +100,7 @@ body.app {
   border-radius: var(--r-pill);
   background: rgba(255, 253, 248, 0.16);
   color: #f8dc9b;
-  font-size: var(--step--1);
+  font-size: var(--text-s);
   font-weight: 700;
   white-space: nowrap;
   text-shadow: none;
@@ -116,7 +121,6 @@ body.app {
 
 .topbar__end .icon-btn {
   background: rgba(255, 253, 248, 0.94);
-  color: var(--navy);
   box-shadow: 0 0 0 2px var(--gold), 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
@@ -126,10 +130,9 @@ body.app {
 
 .topbar__end .icon-btn[aria-pressed="true"] {
   background: var(--navy);
-  color: #fff;
 }
 
-/* ---------------------------------------------------------------- Scène */
+/* ---------------------------------------------------------------- Stage: the map fills everything under the top bar */
 .stage {
   position: relative;
   flex: 1 1 auto;
@@ -153,8 +156,18 @@ body.app {
   cursor: grabbing;
 }
 
+/* Focus ring drawn above the map: an inset shadow on the element itself would stay hidden under the drawing */
 .map-view:focus-visible {
-  box-shadow: inset 0 0 0 4px var(--gold-deep);
+  box-shadow: none;
+}
+
+.map-view:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  box-shadow: inset 0 0 0 4px var(--gold-deep), inset 0 0 0 6px var(--paper);
+  pointer-events: none;
 }
 
 .map-svg {
@@ -165,7 +178,34 @@ body.app {
   max-width: none;
 }
 
-/* Rose des vents : le nord est en haut */
+/* Keyboard shortcuts: always there for screen readers, visible when the map receives the keyboard focus. Between the scale
+   bar on the left and the zoom buttons and the notebook on the right */
+.map-help {
+  position: absolute;
+  left: 220px;
+  right: 480px;
+  bottom: 16px;
+  z-index: 9;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 8px 16px;
+  border-radius: var(--r-md);
+  background: var(--navy-deep);
+  color: #fff;
+  font-size: var(--text-s);
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-med) var(--ease);
+}
+
+@media (min-width: 1100px) {
+  .map-view:focus-visible + .map-help {
+    opacity: 1;
+  }
+}
+
+/* Compass rose: north is up */
 .map-compass {
   position: absolute;
   left: 16px;
@@ -179,7 +219,17 @@ body.app {
   transition: opacity var(--t-med) var(--ease);
 }
 
-/* Atlas : mer, graticule, voisins, régions, lacs */
+/* Read by screen readers only */
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* ---------------------------------------------------------------- Drawing
+   Strokes keep their width at every zoom (non-scaling-stroke). */
 .map-sea {
   fill: var(--sea);
 }
@@ -192,6 +242,7 @@ body.app {
   pointer-events: none;
 }
 
+/* Neighbouring countries. .ctx-under fills the hairline gaps between them and the regions */
 .ctx,
 .ctx-under {
   fill: var(--ctx);
@@ -216,7 +267,7 @@ body.app {
   pointer-events: none;
 }
 
-/* Explorer : atlas politique pastel, frontières blanches (comme les cartes bleues de la v1) */
+/* Explore: political atlas in pastel tints, white borders */
 .region {
   --fill: var(--mute);
   fill: var(--fill);
@@ -234,26 +285,22 @@ body.app {
 .region[data-tint="3"] { --fill: var(--tint-3); }
 .region[data-tint="4"] { --fill: var(--tint-4); }
 
-/* Quiz : la carte muette, couleur parchemin et traits sépia */
+/* Quiz: blank map, parchment and sepia lines. Only what has been played takes a colour */
 body[data-mode="quiz"] .region {
   --fill: var(--mute);
   --edge: var(--mute-line);
   --region-stroke: 0.9px;
 }
 
+/* States, from the weakest to the strongest: the last one that applies wins */
 .region.is-hover {
   fill: color-mix(in srgb, var(--fill) 55%, #fff);
 }
 
-body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss):not(.is-wrong) {
+body[data-mode="quiz"] .region.is-hover:not(.is-hit, .is-retry, .is-miss, .is-wrong) {
   fill: var(--gold-soft);
 }
 
-.region.is-dim {
-  fill: color-mix(in srgb, var(--fill) 40%, #fff);
-}
-
-/* Sélection : jaune soleil et trait d'encre */
 .region.is-selected {
   fill: var(--sel);
   stroke: var(--navy-deep);
@@ -295,29 +342,42 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
   100% { stroke-width: var(--region-stroke, 1.1px); }
 }
 
-/* Motifs de correction : la couleur n'est jamais seule */
-.map-svg .pattern-bg {
+/* Patterns of the correction (dots and hatching): colour never carries the meaning alone */
+.pattern-bg {
   fill: var(--miss-soft);
 }
 
-.map-svg .pattern-ink {
+.pattern-ink {
   fill: var(--miss);
 }
 
-.map-svg pattern[id^="dots"] .pattern-bg {
+pattern[id^="dots"] .pattern-bg {
   fill: var(--retry-soft);
 }
 
-.map-svg pattern[id^="dots"] .pattern-ink {
+pattern[id^="dots"] .pattern-ink {
   fill: var(--retry);
 }
 
-/* ---------------------------------------------------------------- Écritures */
+.legend-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- Names
+   Sizes go through --label-scale, larger in fullscreen; atlas-map.js measures the texts with these very styles. */
 .map-labels {
+  --label-scale: 1;
   position: absolute;
   inset: 0;
   pointer-events: none;
   contain: layout style;
+}
+
+.is-fullscreen .map-labels {
+  --label-scale: 1.15;
 }
 
 .map-label {
@@ -326,7 +386,7 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
   top: 0;
   padding: 1px 3px;
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--label-scale));
   font-weight: 750;
   line-height: 1.1;
   letter-spacing: 0.01em;
@@ -342,28 +402,30 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
 }
 
 .map-label--caps {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--label-scale));
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .map-label--short {
-  font-size: 11.5px;
+  color: var(--navy-deep);
+  font-size: calc(11.5px * var(--label-scale));
   font-weight: 800;
   letter-spacing: 0;
-  color: var(--navy-deep);
 }
 
+/* On the green of a region found: the halo takes the dark green, which keeps the white text readable */
 .map-label.is-on-dark {
   color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 0 2px var(--hit-ink), 0 0 3px var(--hit-ink), 0 0 4px var(--hit-ink), 0 1px 3px var(--hit-ink);
 }
 
-.map-label--sea {
+.map-label--sea,
+.map-label--lake {
   color: var(--sea-ink);
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: calc(15px * var(--label-scale));
   font-style: italic;
   font-weight: 400;
   letter-spacing: 0.03em;
@@ -371,28 +433,25 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
 }
 
 .map-label--sea.rank-2 {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--label-scale));
 }
 
 .map-label--lake {
-  color: var(--sea-ink);
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-style: italic;
-  font-weight: 400;
-  text-shadow: 0 0 3px var(--sea), 0 0 3px var(--sea);
+  font-size: calc(13px * var(--label-scale));
+  letter-spacing: 0.01em;
 }
 
 .map-label--country {
   color: var(--ctx-ink);
   font-family: var(--font-caps);
-  font-size: 13px;
+  font-size: calc(13px * var(--label-scale));
   font-weight: 400;
   letter-spacing: 0.16em;
   text-shadow: 0 0 3px var(--ctx), 0 0 3px var(--ctx);
 }
 
-/* Repères des micro-territoires */
+/* ---------------------------------------------------------------- Round markers of the very small states
+   The pressable area is wider than the dot; atlas-map.js decides what a press beside the dot means. */
 .map-marker {
   position: absolute;
   left: 0;
@@ -400,12 +459,8 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
   width: 28px;
   height: 28px;
   margin: -14px 0 0 -14px;
-  padding: 0;
-  border: 0;
   border-radius: 50%;
-  background: transparent;
   opacity: 0;
-  pointer-events: none;
   transition: opacity 180ms var(--ease);
 }
 
@@ -425,10 +480,14 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
   cursor: pointer;
 }
 
-.map-marker:hover::before,
 .map-marker[data-state~="hover"]::before {
   transform: scale(1.25);
   background: var(--gold-soft);
+}
+
+.map-marker[data-state~="focus"]::before {
+  transform: scale(1.25);
+  border-width: 4px;
 }
 
 .map-marker[data-state~="selected"]::before {
@@ -453,8 +512,75 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
   border-color: var(--miss-ink);
 }
 
+/* ---------------------------------------------------------------- Pins ("Espagne") and tooltip */
+.map-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+}
+
+.map-pin__body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--r-pill);
+  background: var(--navy);
+  color: #fff;
+  font-size: var(--text-m);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px var(--gold), var(--shadow);
+  transform-origin: 50% 100%;
+  animation: pin-in 300ms var(--ease-bounce) both;
+}
+
+/* The pointer: a square turned by 45 degrees */
+.map-pin__body::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border-radius: 2px;
+  background: inherit;
+  box-shadow: 2px 2px 0 0 var(--gold);
+  transform: rotate(45deg);
+}
+
+/* Second pin, moved under its region because the first one has taken the place */
+.map-pin.is-below .map-pin__body {
+  transform-origin: 50% 0;
+}
+
+.map-pin.is-below .map-pin__body::before {
+  top: -6px;
+  bottom: auto;
+  box-shadow: -2px -2px 0 0 var(--gold);
+}
+
+.map-pin--miss .map-pin__body {
+  background: var(--miss-ink);
+}
+
+.map-pin .icon {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.4;
+}
+
+@keyframes pin-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.92); }
+}
+
 .map-marker[data-state~="target"]::after,
-.map-pin.is-pulse::after {
+.map-pin.is-pulse .map-pin__body::after {
   content: "";
   position: absolute;
   inset: -4px;
@@ -468,71 +594,19 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
   100% { transform: scale(1.4); opacity: 0; }
 }
 
-/* Étiquette épinglée (« Espagne ») */
-.map-pin {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: var(--r-pill);
-  background: var(--navy);
-  color: #fff;
-  font-size: var(--step-0);
-  font-weight: 800;
-  line-height: 1;
-  white-space: nowrap;
-  box-shadow: 0 0 0 2px var(--gold), var(--shadow);
-  pointer-events: none;
-  transform-origin: 50% 100%;
-  animation: pin-in 360ms var(--ease-bounce) both;
-}
-
-.map-pin::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  width: 11px;
-  height: 11px;
-  margin-left: -5.5px;
-  background: inherit;
-  box-shadow: 2px 2px 0 0 var(--gold);
-  transform: rotate(45deg);
-  border-radius: 2px;
-}
-
-.map-pin--miss {
-  background: var(--miss-ink);
-}
-
-.map-pin .icon {
-  width: 17px;
-  height: 17px;
-  stroke-width: 2.4;
-}
-
-@keyframes pin-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.9); }
-}
-
-/* Info-bulle au survol */
 .map-tooltip {
   position: absolute;
   left: 0;
   top: 0;
   z-index: 4;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
   border-radius: var(--r-md);
   background: var(--navy-deep);
   color: #fff;
-  font-size: var(--step--1);
+  font-size: var(--text-s);
   font-weight: 750;
   line-height: 1;
   white-space: nowrap;
@@ -550,11 +624,13 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
   color: #f8dc9b;
 }
 
+/* Country outside the map */
 .map-tooltip--muted {
   background: #5a5242;
 }
 
-/* ---------------------------------------------------------------- Commandes de navigation */
+/* ---------------------------------------------------------------- Zoom buttons, scale bar, minimap
+   The buttons and the scale bar are moved aside by the notebook with a transform (atlas-sheet.js, atlas-map.js). */
 .map-controls {
   position: absolute;
   right: 16px;
@@ -581,6 +657,10 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
   border-radius: 0;
 }
 
+.map-controls__group .icon-btn:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--gold-deep);
+}
+
 .map-controls__group .icon-btn + .icon-btn {
   border-top: 1px solid var(--line);
 }
@@ -591,7 +671,6 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
   cursor: default;
 }
 
-/* Échelle graphique : une longueur ronde, qui suit le zoom */
 .scalebar {
   position: absolute;
   left: 16px;
@@ -621,6 +700,7 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
   border-top: 0;
 }
 
+/* Tick in the middle of the bar */
 .scalebar__bar i {
   display: block;
   width: 50%;
@@ -629,15 +709,12 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
   border-right: 2px solid var(--navy);
 }
 
-/* Mini-carte : où suis-je ? */
 .minimap {
   position: absolute;
   left: 16px;
   bottom: 52px;
   z-index: 10;
   width: 184px;
-  padding: 0;
-  border: 0;
   border-radius: var(--r-md);
   background: var(--paper);
   box-shadow: 0 0 0 2px var(--gold), var(--shadow);
@@ -656,9 +733,9 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
 }
 
 .minimap svg {
+  --region-stroke: 0.35px;
   width: 100%;
   height: auto;
-  --region-stroke: 0.35px;
 }
 
 .minimap__view {
@@ -668,937 +745,26 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit):not(.is-retry):not(.is-miss
   vector-effect: non-scaling-stroke;
 }
 
-/* ---------------------------------------------------------------- Carnet (fiche, liste, quiz, bilan) */
-.sheet {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  bottom: 16px;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  width: 372px;
-  border-radius: var(--r-lg);
-  /* Le papier du carnet : la carte du monde pixelisée de la v1 */
-  background: var(--cream) url("../img/fond-carte-pixel.webp") 38% center / cover no-repeat;
-  box-shadow: 0 0 0 1.5px var(--line-strong), var(--shadow-lift);
-  overflow: hidden;
-  transition: transform var(--t-slow) var(--ease), opacity var(--t-med) var(--ease);
+/* ---------------------------------------------------------------- Smaller screens */
+/* The quiz bar needs the place of the compass rose */
+@media (max-width: 1100px) {
+  body[data-mode="quiz"] .map-compass {
+    opacity: 0;
+  }
 }
 
-.sheet.is-hidden {
-  transform: translateX(calc(100% + 24px));
-  opacity: 0;
-  pointer-events: none;
-}
-
-.sheet__handle {
-  display: none;
-}
-
-/* En-tête du carnet : la carte pixelisée de la v1 sous la recherche (hauteur réservée avant le script) */
-.sheet__head {
-  flex: none;
-  min-height: 79px;
-  padding: 16px 16px 14px;
-  border-bottom: 2px solid var(--gold);
-  background: rgba(255, 253, 248, 0.6);
-}
-
-body[data-mode="quiz"] .sheet__head:empty {
-  display: none;
-}
-
-.sheet__body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  /* Fondu au bas de la zone qui défile : la ligne coupée par le bord s'efface au lieu d'être tranchée */
-  -webkit-mask: linear-gradient(#000 calc(100% - 22px), transparent);
-  mask: linear-gradient(#000 calc(100% - 22px), transparent);
-}
-
-.sheet__foot {
-  flex: none;
-  padding: 4px 16px;
-  border-top: 1px solid var(--line);
-  background: rgba(246, 239, 224, 0.94);
-}
-
-.sheet__foot .switch {
-  font-weight: 700;
-}
-
-/* Recherche */
-.search {
-  position: relative;
-}
-
-.search .icon {
-  position: absolute;
-  left: 15px;
-  top: 50%;
-  margin-top: -10px;
-  color: var(--navy);
-  pointer-events: none;
-}
-
-.search input {
-  width: 100%;
-  height: 48px;
-  padding: 0 44px 0 46px;
-  border: 2px solid var(--line-strong);
-  border-radius: 14px;
-  background: var(--paper);
-  font-size: var(--step-0);
-  font-weight: 600;
-  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
-}
-
-.search input::placeholder {
-  color: var(--ink-3);
-  font-weight: 500;
-  opacity: 1;
-}
-
-.search input:focus-visible {
-  border-color: var(--navy);
-  box-shadow: 0 0 0 4px rgba(231, 181, 82, 0.45);
-}
-
-.search__clear {
-  position: absolute;
-  right: 4px;
-  top: 4px;
-  width: 40px;
-  height: 40px;
-}
-
-.search__clear .icon {
-  position: static;
-  margin: 0;
-  color: var(--ink-2);
-}
-
-/* Liste des régions */
-.index__meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 14px 18px 6px;
-  color: var(--ink-3);
-  font-size: var(--step--1);
-  font-weight: 700;
-}
-
-.index__list {
-  margin: 0 10px 14px;
-  padding: 4px;
-  border-radius: var(--r-md);
-  background: rgba(255, 253, 248, 0.9);
-  box-shadow: 0 0 0 1px var(--line);
-}
-
-.index__list li + li {
-  border-top: 1px solid var(--line);
-}
-
-.index__item {
-  display: grid;
-  grid-template-columns: 2.7rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 50px;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: transparent;
-  text-align: left;
-  transition: background-color var(--t-fast) var(--ease);
-}
-
-.index__item:hover,
-.index__item.is-hover {
-  background: var(--gold-soft);
-}
-
-.index__item[aria-current="true"],
-.index__item[aria-selected="true"] {
-  background: var(--navy);
-  color: #fff;
-}
-
-.index__item[aria-current="true"] .code,
-.index__item[aria-selected="true"] .code {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
-}
-
-.index__item[aria-current="true"] .index__sub,
-.index__item[aria-selected="true"] .index__sub {
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.index__flag {
-  width: 2.7rem;
-  height: 1.8rem;
-  border-radius: 5px;
-  object-fit: cover;
-  box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(26, 34, 51, 0.3);
-}
-
-.index__flag--square {
-  width: 1.8rem;
-  margin: 0 auto;
-}
-
-.index__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.25;
-}
-
-.index__name {
-  overflow: hidden;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.index__sub {
-  overflow: hidden;
-  color: var(--ink-3);
-  font-size: var(--step--1);
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.index__empty {
-  padding: 24px 18px;
-  color: var(--ink-2);
-}
-
-.index__empty strong {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--ink);
-}
-
-/* Fiche d'une région : une page de passeport */
-.fiche {
-  padding: 8px 18px 32px;
-  animation: fiche-in 360ms var(--ease) both;
-}
-
-@keyframes fiche-in {
-  from { opacity: 0; transform: translateY(8px); }
-}
-
-/* Le pictogramme du lien s'aligne sur le bord du texte de la fiche ; seul son survol déborde */
-.fiche__nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 0 -12px 10px;
-}
-
-.fiche__nav .btn--quiet {
-  padding-inline: 12px;
-}
-
-.fiche__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px;
-  align-items: start;
-}
-
-.fiche__flag {
-  width: 88px;
-  height: auto;
-  max-height: 96px;
-  object-fit: contain;
-  border-radius: 6px;
-  box-shadow: 0 0 0 4px #fff, 0 8px 18px -6px rgba(26, 34, 51, 0.4);
-  transform: rotate(3deg);
-}
-
-.fiche__flag--square {
-  width: 76px;
-}
-
-.fiche__badge {
-  display: grid;
-  place-items: center;
-  min-width: 68px;
-  height: 68px;
-  padding: 0 12px;
-  border-radius: 50%;
-  background: var(--navy);
-  color: #fff;
-  font-family: var(--font);
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  box-shadow: 0 0 0 3px var(--gold), 0 6px 14px -6px rgba(26, 34, 51, 0.5);
-}
-
-.fiche h2:focus,
-.result h2:focus {
-  box-shadow: none;
-}
-
-.fiche h2 {
-  margin-top: 4px;
-  color: var(--navy);
-  font-size: clamp(2rem, 1.6rem + 0.8vw, 2.4rem);
-  overflow-wrap: anywhere;
-}
-
-.fiche__official {
-  margin-top: 6px;
-  color: var(--ink-2);
-  font-weight: 600;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-/* Les intitulés d'une rangée partagent une ligne, les valeurs la suivante : un intitulé sur deux lignes
-   ne fait pas descendre la valeur de la case voisine */
-.facts div {
-  display: grid;
-  grid-row: span 2;
-  grid-template-rows: subgrid;
-  row-gap: 2px;
-  align-content: start;
-  padding: 11px 12px 12px;
-  border-radius: var(--r-md);
-  background: rgba(255, 253, 248, 0.94);
-  box-shadow: 0 0 0 1px var(--line);
-}
-
-.facts .is-wide,
-.facts div:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
-.facts dt {
-  align-self: end;
-  color: var(--ink-3);
-  font-size: var(--step--1);
-  font-weight: 700;
-}
-
-.facts dd {
-  color: var(--ink);
-  font-size: var(--step-1);
-  font-weight: 800;
-  line-height: 1.3;
-}
-
-.facts dd small {
-  color: var(--ink-3);
-  font-size: var(--step--1);
-  font-weight: 600;
-}
-
-.fiche__note {
-  margin-top: 12px;
-  color: var(--ink-2);
-  font-size: var(--step--1);
-  line-height: 1.5;
-}
-
-.fiche__section {
-  margin-top: 20px;
-}
-
-.fiche__section h3 {
-  margin-bottom: 10px;
-  color: var(--ink);
-  font-size: 1.25rem;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.fiche__actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 22px;
-}
-
-.fiche__actions .btn {
-  flex: 1 1 0;
-  padding: 0 12px;
-}
-
-.sources {
-  margin-top: 22px;
-  color: var(--ink-3);
-  font-size: 0.75rem;
-  line-height: 1.45;
-}
-
-/* ---------------------------------------------------------------- Quiz : réglages */
-.setup {
-  padding: 20px 18px 32px;
-}
-
-.setup h2 {
-  color: var(--navy);
-  font-size: 2.2rem;
-}
-
-.setup__lead {
-  margin-top: 6px;
-  color: var(--ink-2);
-  font-weight: 500;
-}
-
-.setup fieldset {
-  margin: 20px 0 0;
-  padding: 0;
-  border: 0;
-}
-
-.setup legend {
-  margin-bottom: 8px;
-  font-weight: 800;
-}
-
-.setup .switch {
-  margin-top: 12px;
-}
-
-.switch__label small {
-  display: block;
-  color: var(--ink-3);
-  font-size: var(--step--1);
-  font-weight: 500;
-}
-
-.record {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-top: 20px;
-  padding: 12px 14px;
-  border: 1.5px dashed var(--gold-deep);
-  border-radius: var(--r-md);
-  background: var(--gold-soft);
-  color: var(--gold-ink);
-  font-size: var(--step--1);
-  font-weight: 800;
-}
-
-.record__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.record__label .icon {
-  width: 18px;
-  height: 18px;
-}
-
-.record .stars {
-  font-size: 1rem;
-}
-
-.record strong {
-  margin-left: auto;
-  color: var(--ink);
-  font-size: var(--step-0);
-}
-
-.setup .btn--primary {
-  margin-top: 16px;
-}
-
-.legend {
-  display: grid;
-  gap: 8px;
-  margin-top: 22px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  color: var(--ink-2);
-  font-size: var(--step--1);
-  font-weight: 600;
-}
-
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.legend--counts {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
-}
-
-.legend--counts strong {
-  margin-left: auto;
-  color: var(--ink);
-  font-size: var(--step-0);
-  font-weight: 800;
-}
-
-.swatch {
-  flex: none;
-  width: 24px;
-  height: 17px;
-  border-radius: 4px;
-  overflow: visible;
-}
-
-.swatch rect {
-  stroke: rgba(26, 34, 51, 0.24);
-  stroke-width: 1;
-}
-
-.swatch--hit rect {
-  fill: var(--hit);
-}
-
-.swatch--retry rect {
-  fill: url(#dots-legend);
-}
-
-.swatch--miss rect {
-  fill: url(#hatch-legend);
-}
-
-.legend-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-#hatch-legend .pattern-bg {
-  fill: var(--miss-soft);
-}
-
-#hatch-legend .pattern-ink {
-  fill: var(--miss);
-}
-
-#dots-legend .pattern-bg {
-  fill: var(--retry-soft);
-}
-
-#dots-legend .pattern-ink {
-  fill: var(--retry);
-}
-
-/* ---------------------------------------------------------------- Quiz : bandeau de question */
-.hud {
-  position: absolute;
-  top: 16px;
-  left: 50%;
-  z-index: 25;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: calc(100% - 32px);
-  padding: 7px;
-  border-radius: var(--r-lg);
-  background: var(--paper);
-  box-shadow: 0 0 0 2.5px var(--gold), var(--shadow-lift);
-  transform: translateX(-50%);
-  transition: box-shadow var(--t-med) var(--ease);
-}
-
-.hud.is-hidden {
-  display: none;
-}
-
-.hud__progress {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 62px;
-  height: 52px;
-  padding: 0 10px;
-  border-radius: 12px;
-  background: var(--navy);
-  color: #fff;
-  font-family: var(--font);
-  font-size: 1.25rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.hud__progress small {
-  color: #f8dc9b;
-  font-size: 0.7em;
-  font-weight: 700;
-}
-
-/* Une seule ligne : « Trouve : Allemagne » ; la réponse se lit à sa couleur et à son pictogramme */
-.hud__prompt {
-  display: flex;
-  align-items: baseline;
-  gap: 0 10px;
-  min-width: 0;
-  margin: 0;
-  padding: 0 14px;
-  white-space: nowrap;
-}
-
-.hud__lead {
-  flex: none;
-  color: var(--ink-2);
-  font-size: var(--step-1);
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.hud__target {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--navy);
-  font-family: var(--font-display);
-  font-size: clamp(1.6rem, 1.2rem + 1.3vw, 2.25rem);
-  font-weight: 400;
-  line-height: 1.1;
-  text-overflow: ellipsis;
-}
-
-.hud__target--code {
-  font-family: var(--font);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.hud__flag {
-  align-self: center;
-  display: block;
-  height: 46px;
-  width: auto;
-  max-width: 100px;
-  border-radius: 5px;
-  box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(26, 34, 51, 0.3);
-}
-
-.hud__prompt > .icon {
-  align-self: center;
-  width: 30px;
-  height: 30px;
-  stroke-width: 2.8;
-}
-
-.hud__prompt.is-hit,
-.hud__prompt.is-hit .hud__target {
-  color: var(--hit-ink);
-}
-
-.hud__prompt.is-miss,
-.hud__prompt.is-miss .hud__target {
-  color: var(--miss-ink);
-}
-
-.hud__prompt.is-miss .hud__lead {
-  color: var(--ink-2);
-}
-
-.hud__side {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 8px 0 12px;
-  border-left: 1.5px dashed var(--line-strong);
-}
-
-.tries {
-  display: flex;
-  gap: 5px;
-}
-
-.tries span {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: inset 0 0 0 2px var(--gold-deep);
-  transition: background-color var(--t-med) var(--ease), transform var(--t-med) var(--ease-bounce);
-}
-
-.tries span.is-used {
-  background: var(--paper-3);
-  box-shadow: inset 0 0 0 2px var(--line-strong);
-  transform: scale(0.75);
-}
-
-.hud__stat {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  line-height: 1.1;
-}
-
-.hud__stat strong {
-  color: var(--ink);
-  font-size: var(--step-1);
-  font-weight: 800;
-}
-
-.hud__stat span {
-  color: var(--ink-3);
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.hud__stat .hud__streak {
-  color: var(--hit-ink);
-  font-weight: 800;
-}
-
-.hud__next {
-  margin-left: 4px;
-}
-
-/* Les cibles gardent leurs 44 px : seule la question se resserre */
-.hud > .icon-btn,
-.hud__side,
-.hud__next {
-  flex: none;
-}
-
-.hud.is-hit {
-  box-shadow: 0 0 0 3px var(--hit), var(--shadow-lift);
-  animation: hud-pop 420ms var(--ease-bounce) 1;
-}
-
-.hud.is-wrong {
-  animation: hud-nudge 360ms var(--ease) 1;
-}
-
-.hud.is-miss {
-  box-shadow: 0 0 0 3px var(--miss), var(--shadow-lift);
-}
-
-@keyframes hud-pop {
-  40% { transform: translateX(-50%) scale(1.035); }
-}
-
-@keyframes hud-nudge {
-  20% { transform: translateX(calc(-50% - 7px)); }
-  45% { transform: translateX(calc(-50% + 6px)); }
-  70% { transform: translateX(calc(-50% - 3px)); }
-}
-
-/* +1 qui rejoint le score */
-.fly-point {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 26;
-  padding: 5px 10px;
-  border-radius: var(--r-pill);
-  background: var(--hit);
-  color: #fff;
-  font-size: var(--step-0);
-  font-weight: 800;
-  line-height: 1;
-  box-shadow: 0 0 0 2px #fff;
-  pointer-events: none;
-}
-
-/* ---------------------------------------------------------------- Bilan de partie : dans le carnet, comme la légende de la carte */
-.result {
-  padding: 20px 18px 32px;
-  animation: fiche-in 360ms var(--ease) both;
-}
-
-.result__seal {
-  display: block;
-  width: 56px;
-  height: 56px;
-  margin: 0 auto -6px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px var(--gold), 0 6px 14px rgba(26, 34, 51, 0.3);
-}
-
-.result__stars {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  margin-bottom: 8px;
-  font-size: 2.2rem;
-}
-
-.result__stars .icon {
-  stroke-width: 1.2;
-}
-
-.result__stars .icon.is-on {
-  animation: star-in 520ms var(--ease-bounce) both;
-}
-
-.result__stars .icon.is-on:nth-child(2) { animation-delay: 140ms; }
-.result__stars .icon.is-on:nth-child(3) { animation-delay: 280ms; }
-
-@keyframes star-in {
-  from { opacity: 0; transform: scale(0.3) rotate(-30deg); }
-}
-
-.result h2 {
-  color: var(--navy);
-  font-size: 2rem;
-  text-align: center;
-}
-
-.result__context {
-  margin-top: 4px;
-  color: var(--ink-2);
-  font-weight: 600;
-  text-align: center;
-}
-
-.result__score {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: center;
-  gap: 6px 10px;
-  margin-top: 12px;
-  color: var(--ink);
-  font-family: var(--font);
-  line-height: 1;
-}
-
-.result__score strong {
-  font-size: 3.25rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.result__score span {
-  color: var(--ink-3);
-  font-size: 1.375rem;
-  font-weight: 700;
-}
-
-.result__score .result__record {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: var(--r-pill);
-  background: var(--gold-soft);
-  color: var(--gold-ink);
-  font-family: var(--font);
-  font-size: var(--step--1);
-  font-weight: 800;
-  box-shadow: inset 0 0 0 1.5px var(--gold);
-}
-
-.result__stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.result__stats div {
-  display: flex;
-  flex-direction: column-reverse;
-  padding: 10px 8px;
-  border-radius: var(--r-md);
-  background: rgba(255, 253, 248, 0.94);
-  box-shadow: 0 0 0 1px var(--line);
-  text-align: center;
-}
-
-.result__stats dt {
-  color: var(--ink-3);
-  font-size: 0.8125rem;
-  font-weight: 700;
-}
-
-.result__stats dd {
-  margin: 0 0 2px;
-  color: var(--ink);
-  font-size: var(--step-2);
-  font-weight: 800;
-}
-
-.result__key,
-.result__review {
-  margin-top: 20px;
-}
-
-.result__key h3,
-.result__review h3 {
-  margin-bottom: 10px;
-  color: var(--ink);
-  font-size: 1.25rem;
-}
-
-.result__review .chip .swatch {
-  width: 16px;
-  height: 12px;
-}
-
-.result__perfect {
-  margin-top: 18px;
-  color: var(--ink-2);
-  font-weight: 600;
-}
-
-.result__actions {
-  display: grid;
-  gap: 8px;
-  margin-top: 22px;
-}
-
-.result__actions .row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-/* Annonce lue par les lecteurs d'écran */
-.live {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-
-/* ---------------------------------------------------------------- Écrans moyens et téléphones */
 @media (max-width: 900px) {
   .topbar {
     grid-template-columns: auto minmax(0, 1fr) auto;
     height: 58px;
-    padding: 0 8px;
+    padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
   }
 
   .topbar__back {
     padding: 0 4px;
   }
 
+  /* The label stays available to screen readers */
   .topbar__back span {
     position: absolute;
     width: 1px;
@@ -1616,7 +782,8 @@ body[data-mode="quiz"] .sheet__head:empty {
     font-size: 1.55rem;
   }
 
-  .topbar__count {
+  .topbar__count,
+  .tool-fullscreen {
     display: none;
   }
 
@@ -1625,16 +792,8 @@ body[data-mode="quiz"] .sheet__head:empty {
   }
 
   .topbar .segmented button {
-    min-height: 36px;
+    min-height: 38px;
     padding: 0 12px;
-  }
-
-  .tool-fullscreen {
-    display: none;
-  }
-
-  .sheet {
-    width: min(372px, 44vw);
   }
 
   .map-controls {
@@ -1647,114 +806,10 @@ body[data-mode="quiz"] .sheet__head:empty {
     width: 52px;
     height: 52px;
   }
-
-  .hud {
-    top: 8px;
-    gap: 3px;
-    width: calc(100% - 16px);
-    max-width: none;
-    padding: 5px;
-  }
-
-  .hud__progress {
-    min-width: 52px;
-    height: 46px;
-    font-size: 1.0625rem;
-  }
-
-  .hud__prompt {
-    flex: 1 1 auto;
-    gap: 0 6px;
-    padding: 0 8px;
-  }
-
-  .hud__lead {
-    font-size: var(--step-0);
-  }
-
-  .hud__target {
-    font-size: 1.45rem;
-  }
-
-  .hud__prompt > .icon {
-    width: 22px;
-    height: 22px;
-  }
-
-  .hud__side {
-    gap: 8px;
-    padding: 0 4px 0 8px;
-  }
-
-  .hud__stat--time {
-    display: none;
-  }
-
-  .result__score strong {
-    font-size: 3rem;
-  }
-
-  /* En quiz, la rose des vents laisse la place au bandeau */
-  body[data-mode="quiz"] .map-compass {
-    opacity: 0;
-  }
 }
 
-/* Carnet en bas, collé au bord : téléphones et tablettes en portrait (même requête que atlas-game.js) */
+/* Notebook at the bottom: same query as NARROW in atlas-sheet.js */
 @media (max-width: 900px) and (orientation: portrait), (max-width: 600px) {
-  .sheet {
-    top: auto;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: auto;
-    height: min(46dvh, 420px);
-    border-radius: var(--r-xl) var(--r-xl) 0 0;
-    box-shadow: 0 -2px 0 var(--gold), 0 -10px 26px -12px rgba(26, 34, 51, 0.32);
-  }
-
-  .sheet.is-collapsed {
-    height: 132px;
-  }
-
-  .sheet.is-hidden {
-    transform: translateY(calc(100% + 24px));
-  }
-
-  .sheet__handle {
-    display: block;
-    flex: none;
-    width: 100%;
-    height: 22px;
-    padding: 0;
-    border: 0;
-    background: var(--cream);
-    cursor: pointer;
-  }
-
-  .sheet__handle::before {
-    content: "";
-    display: block;
-    width: 44px;
-    height: 5px;
-    margin: 8px auto 0;
-    border-radius: 4px;
-    background: var(--line-strong);
-  }
-
-  .sheet__head {
-    min-height: 65px;
-    padding-top: 2px;
-  }
-
-  .fiche__head {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .fiche__flag {
-    width: 76px;
-  }
-
   .minimap {
     width: 132px;
     left: auto;
@@ -1763,8 +818,12 @@ body[data-mode="quiz"] .sheet__head:empty {
     top: 8px;
   }
 
-  body[data-mode="quiz"] .minimap {
-    top: 72px;
+  /* During a game the bar is at the top and the notebook is away: same corner as on a wide screen */
+  .stage:has(.hud:not(.is-hidden)) .minimap {
+    left: 8px;
+    right: auto;
+    bottom: 48px;
+    top: auto;
   }
 
   .scalebar {
@@ -1777,104 +836,4 @@ body[data-mode="quiz"] .sheet__head:empty {
   .topbar__title h1 {
     font-size: 1.4rem;
   }
-
-  .hud__flag {
-    height: 36px;
-  }
-
-  /* Petit écran : le score et la série n'apparaissent qu'au moment d'une bonne réponse, la question garde la place */
-  .hud__stat--score {
-    display: none;
-  }
-
-  .hud.is-hit .hud__stat--score {
-    display: flex;
-  }
-
-  /* Pendant un retour, le nom passe avant tout : essais et « Je ne sais pas » s'effacent, le nom peut tenir sur deux lignes */
-  .hud.is-hit .tries,
-  .hud.is-miss .tries,
-  .hud.is-hit [data-skip] {
-    display: none;
-  }
-
-  .hud.is-hit .hud__prompt,
-  .hud.is-miss .hud__prompt {
-    white-space: normal;
-  }
-
-  .hud.is-hit .hud__target,
-  .hud.is-miss .hud__target {
-    flex: 1 1 auto;
-    overflow-wrap: anywhere;
-    line-height: 1.05;
-  }
-
-  /* L'épingle sur la carte dit déjà « ici » */
-  .hud.is-miss .hud__prompt .hud__lead {
-    display: none;
-  }
-
-  /* Bandeau sur deux rangs : la question prend toute la largeur, les essais et les boutons passent dessous */
-  .hud {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    grid-template-rows: auto auto;
-    align-items: center;
-    gap: 2px 4px;
-  }
-
-  .hud__progress {
-    grid-row: 1 / span 2;
-    height: 100%;
-    min-height: 82px;
-  }
-
-  .hud__prompt {
-    grid-column: 2 / -1;
-    padding: 4px 8px 0;
-  }
-
-  .hud__side {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: start;
-    padding: 0 8px;
-    border-left: 0;
-  }
-
-  .hud > [data-skip],
-  .hud > .hud__next {
-    grid-column: 3;
-    grid-row: 2;
-  }
-
-  .hud > [data-stop] {
-    grid-column: 4;
-    grid-row: 2;
-  }
-
-  .hud__next {
-    min-height: 40px;
-    margin-left: 0;
-  }
-
-  .hud__target {
-    font-size: 1.55rem;
-  }
-
-  body[data-mode="quiz"] .minimap {
-    top: 110px;
-  }
-}
-
-/* Plein écran (TBI) : un peu plus grand partout */
-:fullscreen .hud__target,
-.is-fullscreen .hud__target {
-  font-size: clamp(2.2rem, 1.3rem + 2.2vw, 3.2rem);
-}
-
-:fullscreen .map-label,
-.is-fullscreen .map-label {
-  font-size: 14px;
 }

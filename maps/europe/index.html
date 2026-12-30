@@ -9,19 +9,21 @@
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="../../assets/img/carte-ancienne-720.webp" fetchpriority="high">
   <link rel="preload" as="image" href="../../assets/img/fond-carte-pixel.webp">
-  <link rel="stylesheet" href="../../assets/css/base.css">
-  <link rel="stylesheet" href="../../assets/css/map.css">
+  <link rel="stylesheet" href="../../assets/css/base.css?v=2.1">
+  <link rel="stylesheet" href="../../assets/css/map.css?v=2.1">
+  <link rel="stylesheet" href="../../assets/css/sheet.css?v=2.1">
+  <link rel="stylesheet" href="../../assets/css/quiz.css?v=2.1">
 </head>
 <body class="app" data-mode="explore">
 <!--
-THESIS: la carte est le terrain de jeu : un atlas d'école plein écran, sous la bande de carte ancienne de Thomas ; refuse la carte encadrée et la console grise.
-OWN-WORLD: bande « carte ancienne » à liseré doré, titre gravé en IM Fell ; atlas politique pastel à frontières blanches pour explorer, carte muette parchemin pour le quiz ; mer bleu clair et graticule, voisins parchemin ; fiche sur papier crème et carte pixelisée ; encre marine, laiton doré, étoiles.
-STORY: on explore et l'on ouvre la fiche d'une région, on saute à ses voisins, puis on relève le défi sur la carte muette : chaque erreur est corrigée sur la carte et le bilan donne des étoiles.
-FIRST VIEWPORT: bande en haut (accueil rond, titre gravé, Explorer/Quiz, son, plein écran) ; carte plein écran ; fiche à droite (en bas sur téléphone) ; zoom en bas à droite ; rose des vents en haut à gauche ; échelle en bas à gauche.
-FORM: monde épinglé par Thomas le 2026-11-24 (sa v1) ; pas de tirage, le précédent (734cc3ef) est abandonné.
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+  Map page. The shell is the same for every map: only the texts, the SVG and data.js change.
+    .topbar    back to the maps, title, Explorer / Quiz, sound, fullscreen
+    .map-view  the SVG between map:start and map:end is written by tools/cartes/build.mjs: do not edit it by hand.
+               atlas-map.js adds the names, the round markers, the pins and the minimap on top of it
+    .sheet     the notebook: list, cards, quiz settings, report (atlas-sheet.js, atlas-explore.js, atlas-quiz.js)
+    .hud       the quiz bar (atlas-quiz.js)
 -->
-  <a class="skip-link" href="#fiche">Aller à la liste des pays</a>
+  <a class="skip-link" href="#notebook">Aller à la liste des pays</a>
   <header class="topbar banner">
     <div class="topbar__start">
       <a class="topbar__back" href="../../index.html" data-icon="home"><span>Toutes les cartes</span></a>
@@ -35,7 +37,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <button type="button" data-mode="quiz" aria-pressed="false">Quiz</button>
     </div>
     <div class="topbar__end">
-      <button type="button" class="icon-btn" data-action="sound" aria-pressed="false" aria-label="Activer le son"></button>
+      <button type="button" class="icon-btn" data-action="sound" aria-pressed="false" aria-label="Son"></button>
       <button type="button" class="icon-btn tool-fullscreen" data-action="fullscreen" aria-pressed="false" aria-label="Plein écran"></button>
     </div>
   </header>
@@ -170,7 +172,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 <script type="application/json" class="map-annotations">[{"text":"Océan Atlantique","kind":"sea","rank":1,"x":658.9,"y":1083},{"text":"Mer de Norvège","kind":"sea","rank":1,"x":981.7,"y":639.1},{"text":"Mer du Nord","kind":"sea","rank":1,"x":960.6,"y":915.9},{"text":"Mer Baltique","kind":"sea","rank":1,"x":1171.5,"y":879.7},{"text":"Mer Méditerranée","kind":"sea","rank":1,"x":1224.5,"y":1446.9},{"text":"Mer Noire","kind":"sea","rank":1,"x":1479,"y":1169.5},{"text":"Manche","kind":"sea","rank":2,"x":855.2,"y":1057.6},{"text":"Golfe de Gascogne","kind":"sea","rank":2,"x":795.3,"y":1165.4},{"text":"Mer Adriatique","kind":"sea","rank":2,"x":1151.2,"y":1248.4},{"text":"Mer Tyrrhénienne","kind":"sea","rank":2,"x":1087.3,"y":1325.8},{"text":"Mer Ionienne","kind":"sea","rank":2,"x":1218.9,"y":1368.4},{"text":"Mer Égée","kind":"sea","rank":2,"x":1339.1,"y":1322.2},{"text":"Golfe de Botnie","kind":"sea","rank":2,"x":1170.5,"y":754.4},{"text":"Mer d&apos;Irlande","kind":"sea","rank":2,"x":832.1,"y":957},{"text":"Mer de Barents","kind":"sea","rank":2,"x":1269.4,"y":505.4},{"text":"Océan Arctique","kind":"sea","rank":1,"x":1069.1,"y":312.1},{"text":"Mer Caspienne","kind":"sea","rank":2,"x":1758.6,"y":1070.2},{"text":"Mer Rouge","kind":"sea","rank":3,"x":1722.7,"y":1677.8},{"text":"Golfe Persique","kind":"sea","rank":3,"x":1945,"y":1403.2},{"text":"AFRIQUE","kind":"country","rank":2,"x":1096.6,"y":1760.9},{"text":"ASIE","kind":"country","rank":2,"x":1932.2,"y":637.1}]</script>
 <!-- map:end -->
     </section>
-    <p id="map-help" class="sr-only">Glisser pour se déplacer, molette ou pincement pour zoomer. Au clavier : flèches pour se déplacer, plus et moins pour zoomer, zéro pour recadrer, Entrée pour parcourir les régions avec les flèches puis choisir.</p>
+    <p id="map-help" class="map-help">Au clavier&nbsp;: flèches pour se déplacer, + et − pour zoomer, 0 pour recadrer, Entrée pour choisir une région.</p>
 
     <img class="map-compass" src="../../assets/img/boussole.webp" alt="" width="72" height="72">
 
@@ -184,7 +186,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       </div>
     </div>
 
-    <aside class="sheet" id="fiche" aria-label="Fiche et liste des pays">
+    <aside class="sheet" id="notebook" aria-label="Fiche et liste des pays">
       <button type="button" class="sheet__handle" aria-label="Agrandir ou réduire le panneau" aria-expanded="true"></button>
       <div class="sheet__head"></div>
       <div class="sheet__body"></div>
@@ -194,11 +196,17 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <div class="hud is-hidden" role="group" aria-label="Question en cours"></div>
     <p class="live" aria-live="polite"></p>
   </main>
+  <!-- Patterns of the correction, for the legends in the notebook -->
   <svg class="legend-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><pattern id="hatch-legend" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="pattern-bg" width="6" height="6"/><rect class="pattern-ink" width="2.2" height="6"/></pattern><pattern id="dots-legend" width="5" height="5" patternUnits="userSpaceOnUse"><rect class="pattern-bg" width="5" height="5"/><circle class="pattern-ink" cx="2.5" cy="2.5" r="1"/></pattern></defs></svg>
 
-  <script src="data.js"></script>
-  <script src="../../assets/js/icons.js"></script>
-  <script src="../../assets/js/atlas-map.js"></script>
-  <script src="../../assets/js/atlas-game.js"></script>
+  <script src="data.js?v=2.1"></script>
+  <script src="../../assets/js/icons.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-utils.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-sound.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-map.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-sheet.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-explore.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-quiz.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-app.js?v=2.1"></script>
 </body>
 </html>

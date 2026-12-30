@@ -9,19 +9,21 @@
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="../../assets/img/carte-ancienne-720.webp" fetchpriority="high">
   <link rel="preload" as="image" href="../../assets/img/fond-carte-pixel.webp">
-  <link rel="stylesheet" href="../../assets/css/base.css">
-  <link rel="stylesheet" href="../../assets/css/map.css">
+  <link rel="stylesheet" href="../../assets/css/base.css?v=2.1">
+  <link rel="stylesheet" href="../../assets/css/map.css?v=2.1">
+  <link rel="stylesheet" href="../../assets/css/sheet.css?v=2.1">
+  <link rel="stylesheet" href="../../assets/css/quiz.css?v=2.1">
 </head>
 <body class="app" data-mode="explore">
 <!--
-THESIS: la carte est le terrain de jeu : un atlas d'école plein écran, sous la bande de carte ancienne de Thomas ; refuse la carte encadrée et la console grise.
-OWN-WORLD: bande « carte ancienne » à liseré doré, titre gravé en IM Fell ; atlas politique pastel à frontières blanches pour explorer, carte muette parchemin pour le quiz ; mer bleu clair et graticule, voisins parchemin ; fiche sur papier crème et carte pixelisée ; encre marine, laiton doré, étoiles.
-STORY: on explore et l'on ouvre la fiche d'une région, on saute à ses voisins, puis on relève le défi sur la carte muette : chaque erreur est corrigée sur la carte et le bilan donne des étoiles.
-FIRST VIEWPORT: bande en haut (accueil rond, titre gravé, Explorer/Quiz, son, plein écran) ; carte plein écran ; fiche à droite (en bas sur téléphone) ; zoom en bas à droite ; rose des vents en haut à gauche ; échelle en bas à gauche.
-FORM: monde épinglé par Thomas le 2026-11-24 (sa v1) ; pas de tirage, le précédent (734cc3ef) est abandonné.
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+  Map page. The shell is the same for every map: only the texts, the SVG and data.js change.
+    .topbar    back to the maps, title, Explorer / Quiz, sound, fullscreen
+    .map-view  the SVG between map:start and map:end is written by tools/cartes/build.mjs: do not edit it by hand.
+               atlas-map.js adds the names, the round markers, the pins and the minimap on top of it
+    .sheet     the notebook: list, cards, quiz settings, report (atlas-sheet.js, atlas-explore.js, atlas-quiz.js)
+    .hud       the quiz bar (atlas-quiz.js)
 -->
-  <a class="skip-link" href="#fiche">Aller à la liste des départements</a>
+  <a class="skip-link" href="#notebook">Aller à la liste des départements</a>
   <header class="topbar banner">
     <div class="topbar__start">
       <a class="topbar__back" href="../../index.html" data-icon="home"><span>Toutes les cartes</span></a>
@@ -35,7 +37,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <button type="button" data-mode="quiz" aria-pressed="false">Quiz</button>
     </div>
     <div class="topbar__end">
-      <button type="button" class="icon-btn" data-action="sound" aria-pressed="false" aria-label="Activer le son"></button>
+      <button type="button" class="icon-btn" data-action="sound" aria-pressed="false" aria-label="Son"></button>
       <button type="button" class="icon-btn tool-fullscreen" data-action="fullscreen" aria-pressed="false" aria-label="Plein écran"></button>
     </div>
   </header>
@@ -263,7 +265,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 <script type="application/json" class="map-annotations">[{"text":"Manche","kind":"sea","rank":1,"x":937.2,"y":887.7},{"text":"Océan Atlantique","kind":"sea","rank":1,"x":690.8,"y":1212.6},{"text":"Mer Méditerranée","kind":"sea","rank":1,"x":1326.6,"y":1568.8},{"text":"Golfe de Gascogne","kind":"sea","rank":2,"x":787.9,"y":1360.7},{"text":"Mer du Nord","kind":"sea","rank":1,"x":1202.5,"y":505.1},{"text":"Golfe du Lion","kind":"sea","rank":2,"x":1229.2,"y":1510},{"text":"Mer Tyrrhénienne","kind":"sea","rank":2,"x":1757.9,"y":1716.9},{"text":"Mer Adriatique","kind":"sea","rank":3,"x":1957.9,"y":1444.2},{"text":"Mer Baltique","kind":"sea","rank":3,"x":1924.3,"y":263.8},{"text":"PAYS-BAS","kind":"country","rank":2,"x":1310.7,"y":695.6},{"text":"IRLANDE","kind":"country","rank":2,"x":593.5,"y":605.1},{"text":"PORTUGAL","kind":"country","rank":2,"x":425,"y":1758.1},{"text":"MAROC","kind":"country","rank":2,"x":570.1,"y":2253.6},{"text":"ALGÉRIE","kind":"country","rank":2,"x":1186.5,"y":2249.4},{"text":"TUNISIE","kind":"country","rank":3,"x":1636.8,"y":2204.1},{"text":"AUTRICHE","kind":"country","rank":2,"x":1833,"y":1068.1},{"text":"TCHÉQUIE","kind":"country","rank":2,"x":1855.8,"y":871.4},{"text":"DANEMARK","kind":"country","rank":2,"x":1477.9,"y":370},{"text":"POLOGNE","kind":"country","rank":2,"x":1943.7,"y":635.5},{"text":"CROATIE","kind":"country","rank":3,"x":1973.5,"y":1230.5},{"text":"HONGRIE","kind":"country","rank":3,"x":2123.3,"y":1052.3},{"text":"Mer Ligure","kind":"sea","rank":2,"x":1530.3,"y":1436.6},{"text":"Mer des Baléares","kind":"sea","rank":2,"x":1138.6,"y":1740.8},{"text":"ESPAGNE","kind":"country","rank":1,"x":887.8,"y":1572},{"text":"ITALIE","kind":"country","rank":1,"x":1493.2,"y":1352.2},{"text":"SUISSE","kind":"country","rank":1,"x":1454.5,"y":1172.1},{"text":"ALLEMAGNE","kind":"country","rank":1,"x":1495.6,"y":956.2},{"text":"BELGIQUE","kind":"country","rank":1,"x":1266.1,"y":858.1},{"text":"ROYAUME-UNI","kind":"country","rank":1,"x":958.7,"y":792.9},{"text":"LUXEMBOURG","kind":"country","rank":2,"x":1346.4,"y":922.7},{"text":"ANDORRE","kind":"country","rank":2,"x":1078.7,"y":1552.9},{"text":"MONACO","kind":"country","rank":2,"x":1449.9,"y":1441.8}]</script>
 <!-- map:end -->
     </section>
-    <p id="map-help" class="sr-only">Glisser pour se déplacer, molette ou pincement pour zoomer. Au clavier : flèches pour se déplacer, plus et moins pour zoomer, zéro pour recadrer, Entrée pour parcourir les régions avec les flèches puis choisir.</p>
+    <p id="map-help" class="map-help">Au clavier&nbsp;: flèches pour se déplacer, + et − pour zoomer, 0 pour recadrer, Entrée pour choisir une région.</p>
 
     <img class="map-compass" src="../../assets/img/boussole.webp" alt="" width="72" height="72">
 
@@ -277,7 +279,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       </div>
     </div>
 
-    <aside class="sheet" id="fiche" aria-label="Fiche et liste des départements">
+    <aside class="sheet" id="notebook" aria-label="Fiche et liste des départements">
       <button type="button" class="sheet__handle" aria-label="Agrandir ou réduire le panneau" aria-expanded="true"></button>
       <div class="sheet__head"></div>
       <div class="sheet__body"></div>
@@ -287,11 +289,17 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <div class="hud is-hidden" role="group" aria-label="Question en cours"></div>
     <p class="live" aria-live="polite"></p>
   </main>
+  <!-- Patterns of the correction, for the legends in the notebook -->
   <svg class="legend-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><pattern id="hatch-legend" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="pattern-bg" width="6" height="6"/><rect class="pattern-ink" width="2.2" height="6"/></pattern><pattern id="dots-legend" width="5" height="5" patternUnits="userSpaceOnUse"><rect class="pattern-bg" width="5" height="5"/><circle class="pattern-ink" cx="2.5" cy="2.5" r="1"/></pattern></defs></svg>
 
-  <script src="data.js"></script>
-  <script src="../../assets/js/icons.js"></script>
-  <script src="../../assets/js/atlas-map.js"></script>
-  <script src="../../assets/js/atlas-game.js"></script>
+  <script src="data.js?v=2.1"></script>
+  <script src="../../assets/js/icons.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-utils.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-sound.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-map.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-sheet.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-explore.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-quiz.js?v=2.1"></script>
+  <script src="../../assets/js/atlas-app.js?v=2.1"></script>
 </body>
 </html>

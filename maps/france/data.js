@@ -1,32 +1,28 @@
-/* Carte de France : 96 départements de métropole.
- * Noms, chefs-lieux et régions : Code officiel géographique de l'Insee, via l'API Découpage administratif
- * (geo.api.gouv.fr). Population municipale 2023 (populations de référence en vigueur au 1er janvier 2026)
- * et superficie : somme des communes, même source. Relevé le 2026-11-24.
+/*
+ * Map of France: the 96 departments of metropolitan France. The meaning of each setting is explained in README.md
+ * ("Ajouter une carte").
+ *
+ * Names, prefectures and regions: Insee, Code officiel géographique, through geo.api.gouv.fr. Municipal population 2023
+ * (reference figures in force on 2026-01-01) and area: sums over the communes, same source. Collected on 2026-11-24.
  */
 window.ATLAS_MAP = {
   id: 'france',
   title: 'France',
   noun: { one: 'département', many: 'départements', search: 'Nom, numéro ou préfecture', neighbors: 'Départements voisins' },
-  labels: { caps: false, short: 'code' },
-  codeLabel: 'N°',
+  labels: { short: 'code' },
   sort: 'code',
-  index: { lead: 'code', sub: 'capital' },
   maxZoom: 14,
-  home: null,
-  small: [],
-  flags: '',
-  quizLead: 'Retrouve chaque département sur la carte. Trois essais par question\u00a0; après le troisième, la carte montre la bonne réponse.',
   questions: [
     { id: 'nom', label: 'Noms', lead: 'Trouve', prompt: 'name' },
-    { id: 'numero', label: 'Numéros', lead: 'Trouve le département n°', prompt: 'code' },
-    { id: 'prefecture', label: 'Préfectures', lead: 'Département de la préfecture', prompt: 'capital' },
+    { id: 'numero', label: 'Numéros', lead: 'Trouve le département n°', prompt: 'code', recall: 'n°' },
+    { id: 'prefecture', label: 'Préfectures', lead: 'Département de la préfecture', prompt: 'capital', recall: 'préfecture' },
   ],
   facts: [
     { key: 'capital', label: 'Préfecture' },
     { key: 'region', label: 'Région' },
     { key: 'population', label: 'Population', format: 'population' },
     { key: 'area', label: 'Superficie', format: 'area' },
-    { key: 'communes', label: 'Communes', format: 'int' },
+    { key: 'communes', label: 'Communes' },
   ],
   sources: 'Sources&nbsp;: Insee, Code officiel géographique et populations de référence 2023 (en vigueur au 1er janvier 2026), via geo.api.gouv.fr. Fond de carte&nbsp;: IGN Admin Express (Licence Ouverte), Natural Earth.',
   regions: {

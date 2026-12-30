@@ -12,17 +12,15 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/img/carte-ancienne.webp" media="(min-width: 761px)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/img/carte-ancienne-720.webp" media="(max-width: 760px)" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/base.css">
-  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/base.css?v=2.1">
+  <link rel="stylesheet" href="assets/css/torn-edges.css?v=2.1">
+  <link rel="stylesheet" href="assets/css/home.css?v=2.1">
 </head>
 <body class="home">
 <!--
-THESIS: un carnet d'explorateur, pas une page produit : la carte ancienne de Thomas ouvre et ferme la page, sa carte pixelisée tient lieu de papier, et l'on est accueilli puis guidé vers les cartes dès le premier écran ; refuse la vitrine sobre en blanc et gris.
-OWN-WORLD: parchemin et carte ancienne (bandeaux à bord déchiré), papier crème sur carte du monde pixelisée, encre bleu marine, laiton doré, titres gravés en IM Fell (caractères du XVIIe siècle) et petites capitales, filet doré à losange ; atlas d'école en couleurs pastel, timbres de gravures anciennes.
-STORY: on reconnaît le monde de la v1, on lit le message de bienvenue, on choisit une carte, on comprend le voyage en trois timbres, puis on part explorer.
-FIRST VIEWPORT: bande courte de carte ancienne (rose des vents, titre gravé et devise à gauche, liens à droite, bord déchiré) ; dessous, sur le papier, « Bienvenue à bord ! » centré et sa description, puis le haut des cartes disponibles.
-FORM: monde épinglé par Thomas le 2026-11-24 (sa v1 : carte ancienne en tête et en pied, carte pixelisée en fond) ; pas de tirage, le précédent (734cc3ef) est abandonné.
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+  Home page: header band, welcome message, one card per map, how it works, in the classroom, footer band.
+  To add a map, copy an <li> of .plates. data-record is the id of the map in its data.js: home.js uses it to show the
+  best quiz saved in this browser.
 -->
   <a class="skip-link" href="#cartes">Aller aux cartes</a>
 
@@ -57,10 +55,10 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <ul class="plates">
         <li>
           <article class="plate" aria-labelledby="plate-europe">
-            <a class="plate__art" href="maps/europe/index.html" tabindex="-1" aria-hidden="true">
+            <div class="plate__art" aria-hidden="true">
               <img class="plate__map" src="assets/img/plaque-europe.svg" alt="" width="600" height="575" loading="lazy">
               <img class="plate__flag" src="assets/img/drapeau-europe.svg" alt="" width="60" height="40">
-            </a>
+            </div>
             <div class="plate__body">
               <h3 id="plate-europe">Carte de l'Europe</h3>
               <p class="plate__text">Explore les 47 pays d'Europe, leurs capitales et leurs drapeaux.</p>
@@ -76,10 +74,10 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         </li>
         <li>
           <article class="plate" aria-labelledby="plate-suisse">
-            <a class="plate__art" href="maps/suisse/index.html" tabindex="-1" aria-hidden="true">
+            <div class="plate__art" aria-hidden="true">
               <img class="plate__map" src="assets/img/plaque-suisse.svg" alt="" width="600" height="398" loading="lazy">
               <img class="plate__flag plate__flag--square" src="maps/europe/drapeaux/ch.svg" alt="" width="40" height="40">
-            </a>
+            </div>
             <div class="plate__body">
               <h3 id="plate-suisse">Carte de la Suisse</h3>
               <p class="plate__text">Découvre les 26 cantons, leurs chefs-lieux et leurs drapeaux.</p>
@@ -95,10 +93,10 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         </li>
         <li>
           <article class="plate" aria-labelledby="plate-france">
-            <a class="plate__art" href="maps/france/index.html" tabindex="-1" aria-hidden="true">
+            <div class="plate__art" aria-hidden="true">
               <img class="plate__map" src="assets/img/plaque-france.svg" alt="" width="600" height="539" loading="lazy">
               <img class="plate__flag" src="maps/europe/drapeaux/fr.svg" alt="" width="60" height="40">
-            </a>
+            </div>
             <div class="plate__body">
               <h3 id="plate-france">Carte de la France</h3>
               <p class="plate__text">Parcours les 96 départements de métropole, leurs numéros et leurs préfectures.</p>
@@ -125,7 +123,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
                 <li>Continents</li>
                 <li>Pays du monde</li>
               </ul>
-              <span class="btn btn--block" aria-disabled="true" data-icon="lock">En préparation</span>
+              <span class="btn btn--block is-disabled" data-icon="lock">En préparation</span>
             </div>
           </article>
         </li>
@@ -169,7 +167,6 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     </section>
   </main>
 
-
   <footer class="site-footer banner">
     <div class="site-footer__bar">
       <a class="brand" href="./" aria-label="Cartes interactives, accueil">
@@ -191,7 +188,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     </div>
   </footer>
 
-  <script src="assets/js/icons.js"></script>
-  <script src="assets/js/home.js"></script>
+  <script src="assets/js/icons.js?v=2.1"></script>
+  <script src="assets/js/atlas-utils.js?v=2.1"></script>
+  <script src="assets/js/home.js?v=2.1"></script>
 </body>
 </html>

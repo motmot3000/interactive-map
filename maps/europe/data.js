@@ -1,25 +1,24 @@
-/* Carte d'Europe : 47 pays.
- * Population : Banque mondiale (SP.POP.TOTL, 2024) ; Vatican : Gouvernorat de la Cité du Vatican (31.12.2024).
- * Superficie : Eurostat (reg_area3) ou offices statistiques nationaux ; France : métropole (IGN).
- * Noms et capitales : liste officielle française (JO). Relevé le 2026-11-24.
- * Drapeaux : flag-icons 7.6.0 (licence MIT, voir drapeaux/LICENCE-flag-icons.txt).
+/*
+ * Map of Europe: 47 countries. The meaning of each setting is explained in README.md ("Ajouter une carte").
+ *
+ * Population: World Bank (SP.POP.TOTL, 2024); Vatican: Governorate of Vatican City State (2024-12-31).
+ * Area: Eurostat (reg_area3) or national statistics offices; France: metropolitan (IGN).
+ * Names and capitals: official French list (Journal officiel). Collected on 2026-11-24.
+ * Flags: flag-icons 7.6.0 (MIT licence, see drapeaux/LICENCE-flag-icons.txt).
  */
 window.ATLAS_MAP = {
   id: 'europe',
   title: 'Europe',
   noun: { one: 'pays', many: 'pays', search: 'Pays ou capitale', neighbors: 'Pays voisins' },
-  labels: { caps: true, short: null },
+  labels: { caps: true },
   sort: 'name',
-  index: { lead: 'flag', sub: 'capital' },
   maxZoom: 24,
-  home: null,
   small: ['AD', 'LI', 'LU', 'MC', 'MT', 'SM', 'VA'],
   smallLabel: 'Inclure les micro-États',
   flags: 'drapeaux/',
-  quizLead: 'Retrouve chaque pays sur la carte. Trois essais par question\u00a0; après le troisième, la carte montre la bonne réponse.',
   questions: [
     { id: 'pays', label: 'Pays', lead: 'Trouve', prompt: 'name' },
-    { id: 'capitale', label: 'Capitales', lead: 'Pays de la capitale', prompt: 'capital' },
+    { id: 'capitale', label: 'Capitales', lead: 'Pays de la capitale', prompt: 'capital', recall: 'capitale' },
     { id: 'drapeau', label: 'Drapeaux', lead: 'Pays de ce drapeau', prompt: 'flag' },
   ],
   facts: [
@@ -37,7 +36,7 @@ window.ATLAS_MAP = {
     "AD": { name: "Andorre", official: "Principauté d'Andorre", capital: "Andorre-la-Vieille", population: 81938, populationYear: 2024, area: 468, languages: "Catalan", currency: "Euro", flag: "ad.webp", note: "Pas membre de l'UE ; utilise l'euro en vertu d'un accord monétaire avec l'UE." },
     "AT": { name: "Autriche", official: "République d'Autriche", capital: "Vienne", population: 9177982, populationYear: 2024, area: 83882, languages: "Allemand", currency: "Euro", eu: 1995, flag: "at.svg" },
     "BE": { name: "Belgique", official: "Royaume de Belgique", capital: "Bruxelles", population: 11858610, populationYear: 2024, area: 30667, languages: "Néerlandais, français, allemand", currency: "Euro", eu: 1958, flag: "be.svg" },
-    "BY": { name: "Biélorussie", official: "République de Biélorussie", capital: "Minsk", population: 9132629, populationYear: 2024, area: 207630, languages: "Biélorusse, russe", currency: "Rouble biélorusse", flag: "by.svg", note: "L'ONU et l'administration fédérale suisse écrivent « Bélarus » (République du Bélarus)." },
+    "BY": { name: "Biélorussie", aliases: "Bélarus", official: "République de Biélorussie", capital: "Minsk", population: 9132629, populationYear: 2024, area: 207630, languages: "Biélorusse, russe", currency: "Rouble biélorusse", flag: "by.svg", note: "L'ONU et l'administration fédérale suisse écrivent « Bélarus » (République du Bélarus)." },
     "BA": { name: "Bosnie-Herzégovine", official: "Bosnie-Herzégovine", capital: "Sarajevo", population: 3164253, populationYear: 2024, area: 51209, languages: "Bosnien, croate, serbe", currency: "Mark convertible", flag: "ba.svg" },
     "BG": { name: "Bulgarie", official: "République de Bulgarie", capital: "Sofia", population: 6441421, populationYear: 2024, area: 110996, languages: "Bulgare", currency: "Euro", eu: 2007, flag: "bg.svg", note: "Euro depuis le 1er janvier 2026 (auparavant lev bulgare)." },
     "CY": { name: "Chypre", official: "République de Chypre", capital: "Nicosie", population: 1358282, populationYear: 2024, area: 9253, languages: "Grec, turc", currency: "Euro", eu: 2004, flag: "cy.svg", note: "Le nord de l'île est sous administration chypriote turque depuis 1974 (reconnue seulement par la Turquie). Population (estimation ONU reprise par la Banque mondiale) et superficie : île entière." },
@@ -63,11 +62,11 @@ window.ATLAS_MAP = {
     "MC": { name: "Monaco", official: "Principauté de Monaco", capital: "Monaco", population: 38631, populationYear: 2024, area: 2.08, languages: "Français", currency: "Euro", flag: "mc.svg", note: "Superficie : 2,08 km² (208 ha avec le quartier Mareterra, gagné sur la mer et inauguré en 2024). Pas membre de l'UE ; utilise l'euro en vertu d'un accord monétaire avec l'UE." },
     "ME": { name: "Monténégro", official: "Monténégro", capital: "Podgorica", population: 623525, populationYear: 2024, area: 13882, languages: "Monténégrin", currency: "Euro", flag: "me.webp", note: "Le serbe, le bosnien, l'albanais et le croate sont aussi d'usage officiel (Constitution, art. 13). Utilise l'euro sans accord avec l'UE." },
     "NO": { name: "Norvège", official: "Royaume de Norvège", capital: "Oslo", population: 5572279, populationYear: 2024, area: 384482, languages: "Norvégien", currency: "Couronne norvégienne", flag: "no.svg", note: "Superficie avec le Svalbard et Jan Mayen (60 676 km²) ; Norvège continentale : 323 806 km². Le norvégien s'écrit en bokmål et en nynorsk ; le same est aussi officiel dans des communes du nord. Pas membre de l'UE (membre de l'Espace économique européen)." },
-    "NL": { name: "Pays-Bas", official: "Royaume des Pays-Bas", capital: "Amsterdam", population: 17993485, populationYear: 2024, area: 37391, languages: "Néerlandais", currency: "Euro", eu: 1958, flag: "nl.svg", note: "Amsterdam est la capitale ; le gouvernement siège à La Haye. Superficie : terres et eaux intérieures (Eurostat) ; le CBS compte 41 543 km² en incluant les eaux littorales (mer des Wadden, Escaut). Le frison est aussi officiel en Frise." },
+    "NL": { name: "Pays-Bas", aliases: "Hollande", official: "Royaume des Pays-Bas", capital: "Amsterdam", population: 17993485, populationYear: 2024, area: 37391, languages: "Néerlandais", currency: "Euro", eu: 1958, flag: "nl.svg", note: "Amsterdam est la capitale ; le gouvernement siège à La Haye. Superficie : terres et eaux intérieures (Eurostat) ; le CBS compte 41 543 km² en incluant les eaux littorales (mer des Wadden, Escaut). Le frison est aussi officiel en Frise." },
     "PL": { name: "Pologne", official: "République de Pologne", capital: "Varsovie", population: 36559233, populationYear: 2024, area: 311928, languages: "Polonais", currency: "Zloty", eu: 2004, flag: "pl.svg" },
     "PT": { name: "Portugal", official: "République portugaise", capital: "Lisbonne", population: 10694681, populationYear: 2024, area: 92226, languages: "Portugais", currency: "Euro", eu: 1986, flag: "pt.svg", note: "Y compris les Açores et Madère." },
     "RO": { name: "Roumanie", official: "Roumanie", capital: "Bucarest", population: 19051804, populationYear: 2024, area: 238398, languages: "Roumain", currency: "Leu roumain", eu: 2007, flag: "ro.svg" },
-    "GB": { name: "Royaume-Uni", official: "Royaume-Uni de Grande-Bretagne et d'Irlande du Nord", capital: "Londres", population: 69281000, populationYear: 2024, area: 244423, languages: "Anglais", currency: "Livre sterling", flag: "gb.svg", note: "Membre de l'UE de 1973 au 31 janvier 2020 (Brexit). Aucune langue officielle n'est fixée par la loi au niveau national : l'anglais est la langue de fait ; le gallois est officiel au pays de Galles. Superficie : Eurostat, année 2023 (dernière disponible)." },
+    "GB": { name: "Royaume-Uni", aliases: "Angleterre, Écosse, pays de Galles, Irlande du Nord", official: "Royaume-Uni de Grande-Bretagne et d'Irlande du Nord", capital: "Londres", population: 69281000, populationYear: 2024, area: 244423, languages: "Anglais", currency: "Livre sterling", flag: "gb.svg", note: "Membre de l'UE de 1973 au 31 janvier 2020 (Brexit). Aucune langue officielle n'est fixée par la loi au niveau national : l'anglais est la langue de fait ; le gallois est officiel au pays de Galles. Superficie : Eurostat, année 2023 (dernière disponible)." },
     "RU": { name: "Russie", official: "Fédération de Russie", capital: "Moscou", population: 143669648, populationYear: 2024, area: 17098246, languages: "Russe", currency: "Rouble russe", flag: "ru.svg", note: "État transcontinental : superficie totale (Europe et Asie) dans les frontières internationalement reconnues, sans la Crimée annexée en 2014 (ONU) ; la Russie publie 17 125 191 km² en comptant la Crimée. Population : estimation de la Banque mondiale." },
     "SM": { name: "Saint-Marin", official: "République de Saint-Marin", capital: "Saint-Marin", population: 33977, populationYear: 2024, area: 61, languages: "Italien", currency: "Euro", flag: "sm.svg", note: "Superficie exacte : 61,19 km². Pas membre de l'UE ; utilise l'euro en vertu d'un accord monétaire avec l'UE." },
     "RS": { name: "Serbie", official: "République de Serbie", capital: "Belgrade", population: 6586476, populationYear: 2024, area: 77589, languages: "Serbe", currency: "Dinar serbe", flag: "rs.webp", note: "Superficie et population sans le Kosovo (l'Office statistique de Serbie compte 88 499 km² avec le Kosovo)." },

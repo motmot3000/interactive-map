@@ -1,6 +1,12 @@
-/* Cartes interactives — accueil : le carnet d'explorateur des grandes découvertes. */
+/*
+ * Cartes interactives — home page: header band, welcome message, map cards, how it works, classroom, footer band.
+ */
 
-/* Le papier du carnet : la carte du monde pixelisée de la v1, fixe derrière la page (y compris sur iPad). */
+:root {
+  --ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 12'%3E%3Cg fill='none' stroke='%23c8912b' stroke-width='1.5'%3E%3Cpath d='M0 6h52M80 6h52'/%3E%3Cpath d='M66 1l5 5-5 5-5-5z' fill='%23e7b552'/%3E%3Ccircle cx='56' cy='6' r='1.6' fill='%23c8912b' stroke='none'/%3E%3Ccircle cx='76' cy='6' r='1.6' fill='%23c8912b' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* The paper: the pixel world map, fixed behind the page. A pseudo-element, because iPads ignore fixed backgrounds. */
 body.home {
   position: relative;
   background: var(--cream);
@@ -18,20 +24,20 @@ html {
   scroll-behavior: smooth;
 }
 
-/* ---------------------------------------------------------------- En-tête : une bande courte de carte ancienne */
-/* Une seule rangée : rose des vents, nom gravé et devise à gauche, sections à droite ; le bord déchiré ferme la bande.
-   Hauteur fixe : l'arrivée des polices ne décale pas la page. */
+/* ---------------------------------------------------------------- Header: a short band of old map
+   One row: compass rose, name and motto on the left, sections on the right. The height is fixed, so the page does not
+   move when the fonts arrive. */
 .hero {
   height: 128px;
   padding-top: 18px;
   overflow: hidden;
-  /* Le bord déchiré s'étire au-delà de 1100 px au lieu de se répéter : aucun motif ne revient sur un grand écran */
-  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 30px) no-repeat, var(--bord-dechire-bas) bottom center / max(1100px, 100%) 36px no-repeat;
-  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 30px) no-repeat, var(--bord-dechire-bas) bottom center / max(1100px, 100%) 36px no-repeat;
+  /* Above 1100 px the torn edge is stretched instead of repeated: no pattern shows on a large screen */
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 30px) no-repeat, var(--torn-edge-bottom) bottom center / max(1100px, 100%) 36px no-repeat;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 30px) no-repeat, var(--torn-edge-bottom) bottom center / max(1100px, 100%) 36px no-repeat;
 }
 
-/* Voile un peu plus appuyé que la bande des cartes : la gravure reste miel et la devise garde 4,5:1 sur la partie
-   la plus claire de la gravure, que montre le téléphone (mesuré sur le fond réel) */
+/* A darker veil than on the maps: the motto keeps a 4.5:1 contrast on the lightest part of the engraving, which is the
+   part phones show (measured on the real background) */
 .hero.banner {
   background-image:
     radial-gradient(135% 120% at 50% 40%, rgba(15, 23, 42, 0.42) 0%, rgba(15, 23, 42, 0.58) 55%, rgba(15, 23, 42, 0.72) 85%),
@@ -46,7 +52,7 @@ html {
   }
 }
 
-/* Rangée alignée sur la colonne du contenu : la rose des vents tombe à l'aplomb du texte */
+/* Lined up with the content column */
 .hero__bar {
   display: flex;
   align-items: center;
@@ -124,8 +130,7 @@ html {
   color: #fff;
 }
 
-/* ---------------------------------------------------------------- Bienvenue : le message d'accueil et sa description,
-   centrés sur le papier, juste avant les cartes */
+/* ---------------------------------------------------------------- Welcome message */
 .welcome {
   width: min(var(--column), 46rem);
   margin: 0 auto;
@@ -143,7 +148,9 @@ html {
   line-height: 1.05;
 }
 
-.welcome__title::after {
+/* Mapmaker's rule: two gold lines and a diamond, under a title */
+.welcome__title::after,
+.section-title::after {
   content: "";
   width: 132px;
   height: 12px;
@@ -179,7 +186,7 @@ html {
   padding-top: clamp(72px, 8vw, 112px);
 }
 
-/* Les cartes suivent le message d'accueil de près : c'est la suite de la même phrase */
+/* The maps follow the message closely: they are the rest of the same sentence */
 .welcome + .maps {
   padding-top: clamp(48px, 5vw, 72px);
 }
@@ -195,9 +202,8 @@ html {
   text-align: center;
 }
 
-/* Cartes disponibles : des planches d'atlas. La carte est encadrée d'un filet d'encre et d'un filet doré dans une marge
-   de papier, ce qu'elle contient s'écrit en petites capitales comme une légende, et le bouton reste discret : l'action
-   principale de la page est plus haut. */
+/* ---------------------------------------------------------------- Map cards: plates of an atlas
+   The whole card opens the map: the link of the button is stretched over it (.plate__open::after). */
 .plates {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -227,7 +233,7 @@ html {
   padding: 14px 14px 0;
 }
 
-/* Double filet de planche : encre au bord de la carte, papier, puis or */
+/* Double frame of a plate: ink along the map, paper, then gold */
 .plate__map {
   width: 100%;
   height: auto;
@@ -243,7 +249,7 @@ html {
   filter: saturate(1.12) brightness(1.03);
 }
 
-/* Drapeau collé comme un autocollant, à cheval sur le coin du cadre */
+/* Flag stuck on the corner of the frame */
 .plate__flag {
   position: absolute;
   left: 6px;
@@ -293,9 +299,8 @@ html {
   line-height: 1.55;
 }
 
-/* Légende de la planche : petites capitales gravées, chiffres en Manrope. Chaque mot porte son point devant lui ;
-   le point du premier mot de chaque ligne tombe dans une marge masquée : aucune ligne ne commence ni ne finit par un
-   séparateur. */
+/* What the map contains: small capitals, figures in Manrope. Each item carries its dot in front of it, and the dot that
+   starts a line falls into a clipped margin: no line begins or ends with a separator. */
 .plate__features {
   display: flex;
   flex-wrap: wrap;
@@ -328,7 +333,7 @@ html {
   align-items: center;
   gap: 8px;
   color: var(--gold-ink);
-  font-size: var(--step--1);
+  font-size: var(--text-s);
   font-weight: 700;
 }
 
@@ -350,7 +355,18 @@ html {
   transition: transform var(--t-med) var(--ease);
 }
 
-.plate__open:hover .icon {
+.plate__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* No shift while pressed: a transform here would shrink the stretched area under the finger, and lose the click */
+.plate__open:active {
+  transform: none;
+}
+
+.plate:hover .plate__open .icon {
   transform: translateX(3px);
 }
 
@@ -371,7 +387,7 @@ html {
   color: var(--ink-3);
 }
 
-/* ---------------------------------------------------------------- Comment ça marche : trois timbres sur une route d'explorateur */
+/* ---------------------------------------------------------------- How it works: three stamps along a dotted route */
 .route {
   position: relative;
   display: grid;
@@ -408,7 +424,7 @@ html {
   line-height: 1.6;
 }
 
-/* Timbre : dents découpées, ombre portée sur le conteneur (le masque l'effacerait sinon) */
+/* Stamp: perforated edge. The shadow is on the container, the mask would cut it off */
 .stamp {
   width: min(196px, 60vw);
   margin: 0 auto;
@@ -451,13 +467,13 @@ html {
   padding: 10px;
 }
 
-/* ---------------------------------------------------------------- En classe : une page du carnet d'explorateur */
+/* ---------------------------------------------------------------- In the classroom: a page of the notebook */
 .classroom {
   width: min(100% - 2 * var(--gutter), 1024px);
 }
 
-/* Page lignée tous les 28 px, marge rouge : le papier d'un carnet d'écolier.
-   Chaque hauteur est un multiple de la ligne, et la ligne de base du texte se pose sur le trait. */
+/* Ruled paper, one line every 28 px, with a red margin. Every height is a multiple of the line, so the text sits on the
+   rules. */
 .notebook {
   --rule: 28px;
   --margin-x: clamp(40px, 4.6vw, 60px);
@@ -472,7 +488,7 @@ html {
   transform: rotate(-0.4deg);
 }
 
-/* Le titre occupe deux lignes du carnet ; le décalage pose sa ligne de base sur le trait, quelle que soit la taille */
+/* The title takes two lines; the offset puts it on the rule at every size */
 .notebook__intro h2 {
   position: relative;
   top: calc(20px - 0.28em);
@@ -488,7 +504,6 @@ html {
   line-height: var(--rule);
 }
 
-/* Quatre usages en deux colonnes, une ligne blanche sous l'introduction : un titre sur une ligne, l'explication sur les suivantes */
 .notebook__list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -523,7 +538,177 @@ html {
   line-height: var(--rule);
 }
 
-/* ---------------------------------------------------------------- Mouvement d'entrée : une seule fois, déjà visible par défaut */
+/* ---------------------------------------------------------------- Footer: a short band of old map
+   One row (name, links, signature), then one line of credits. */
+.site-footer {
+  position: relative;
+  margin-top: clamp(56px, 7vw, 96px);
+  padding: 50px 0 20px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: var(--text-s);
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.55);
+  -webkit-mask: var(--torn-edge-top) top center / max(1100px, 100%) 36px no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - 30px) no-repeat;
+  mask: var(--torn-edge-top) top center / max(1100px, 100%) 36px no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - 30px) no-repeat;
+}
+
+/* A darker veil than in the header, and darker still at the bottom, behind the credits: every text keeps a 4.5:1
+   contrast on the lightest parts of the engraving (measured on the real background) */
+.site-footer.banner {
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0) 40%, rgba(15, 23, 42, 0.4) 100%),
+    radial-gradient(135% 120% at 50% 40%, rgba(15, 23, 42, 0.52) 0%, rgba(15, 23, 42, 0.65) 55%, rgba(15, 23, 42, 0.76) 85%),
+    url("../img/carte-ancienne.webp");
+  background-blend-mode: multiply, multiply, normal;
+  background-size: 100% 100%, 100% 100%, cover;
+  background-position: center, center, center 62%;
+}
+
+@media (max-width: 760px) {
+  .site-footer.banner {
+    background-image:
+      linear-gradient(rgba(15, 23, 42, 0) 40%, rgba(15, 23, 42, 0.4) 100%),
+      radial-gradient(135% 120% at 50% 40%, rgba(15, 23, 42, 0.52) 0%, rgba(15, 23, 42, 0.65) 55%, rgba(15, 23, 42, 0.76) 85%),
+      url("../img/carte-ancienne-720.webp");
+  }
+}
+
+.site-footer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 32px;
+  width: var(--column);
+  margin: 0 auto;
+}
+
+.site-footer .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.site-footer .brand img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+.site-footer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
+}
+
+.site-footer__nav a {
+  padding: 6px 0;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.site-footer__nav a:hover {
+  color: #f7e0a6;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+}
+
+.made-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.made-by img {
+  height: 26px;
+  width: auto;
+  transition: transform var(--t-med) var(--ease);
+}
+
+.made-by:hover img {
+  transform: translateY(-2px);
+}
+
+/* Credits: terms of use on the left, sources on the right */
+.site-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 32px;
+  width: var(--column);
+  margin: 14px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.site-footer__legal p:last-child {
+  max-width: 86ch;
+  text-wrap: pretty;
+}
+
+/* Tablets: the section links are already in the header, the footer only keeps the maps */
+@media (max-width: 1000px) {
+  .site-footer__page {
+    display: none;
+  }
+}
+
+/* The signature becomes a small caption above the logo */
+@media (max-width: 860px) {
+  .made-by {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .made-by__text {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+  }
+
+  .made-by img {
+    height: 22px;
+  }
+}
+
+/* Phones: a single row, the maps and the signature */
+@media (max-width: 760px) {
+  .site-footer {
+    padding-top: 46px;
+  }
+
+  .site-footer__bar {
+    gap: 10px 16px;
+  }
+
+  .site-footer .brand {
+    display: none;
+  }
+
+  .site-footer__nav {
+    gap: 2px 16px;
+  }
+
+  .site-footer__legal {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+}
+
+/* ---------------------------------------------------------------- Entrance of the title, once */
 @media (prefers-reduced-motion: no-preference) {
   .hero__title > * {
     animation: rise 800ms var(--ease) both;
@@ -535,14 +720,14 @@ html {
   from { opacity: 0.001; transform: translateY(12px); }
 }
 
-/* ---------------------------------------------------------------- Écrans moyens et téléphones */
+/* ---------------------------------------------------------------- Medium screens and phones */
 @media (max-width: 1080px) {
   .plates {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Une colonne : chaque étape devient une ligne, le timbre à gauche du texte */
+/* One column: each step becomes a row, with its stamp on the left */
 @media (max-width: 860px) {
   .route {
     grid-template-columns: 1fr;
@@ -580,7 +765,7 @@ html {
   }
 }
 
-/* Tablette : liens plus serrés pour tenir sur la rangée */
+/* Tablets: tighter links, to stay on one row */
 @media (max-width: 1000px) {
   .hero__links a {
     padding: 8px 10px;
@@ -596,14 +781,14 @@ html {
   }
 }
 
-/* Petite tablette et téléphone : la bande ne garde que la rose des vents, le nom et la devise */
+/* Small tablets and phones: the band only keeps the compass rose, the name and the motto */
 @media (max-width: 760px) {
   .hero__links {
     display: none;
   }
 }
 
-/* Téléphone : bande encore plus courte ; on joue dès le premier écran */
+/* Phones: an even shorter band, so the first map shows on the first screen */
 @media (max-width: 680px) {
   .hero {
     height: 104px;

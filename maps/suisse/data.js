@@ -1,27 +1,26 @@
-/* Carte de Suisse : 26 cantons (limites 2026, Moutier dans le Jura).
- * Population : OFS, STATPOP, au 31.12.2025 (résultats définitifs du 20.08.2026).
- * Superficie : OFS, statistique de la superficie (régions 2026). Relevé le 2026-11-24.
+/*
+ * Map of Switzerland: 26 cantons (2026 boundaries, Moutier in Jura). The meaning of each setting is explained in
+ * README.md ("Ajouter une carte").
+ *
+ * Population: FSO, STATPOP, on 2025-12-31 (final results of 2026-08-20).
+ * Area: FSO, land use statistics (2026 regions). Collected on 2026-11-24.
  */
 window.ATLAS_MAP = {
   id: 'suisse',
   title: 'Suisse',
   noun: { one: 'canton', many: 'cantons', search: 'Canton ou chef-lieu', neighbors: 'Cantons voisins' },
-  labels: { caps: false, short: 'code' },
+  labels: { short: 'code' },
   sort: 'name',
-  index: { lead: 'flag', sub: 'capital' },
   maxZoom: 10,
-  home: null,
-  small: [],
   flags: 'drapeaux/',
-  quizLead: 'Retrouve chaque canton sur la carte. Trois essais par question\u00a0; après le troisième, la carte montre la bonne réponse.',
   questions: [
     { id: 'canton', label: 'Cantons', lead: 'Trouve', prompt: 'name' },
-    { id: 'chef-lieu', label: 'Chefs-lieux', lead: 'Canton du chef-lieu', prompt: 'capital' },
+    { id: 'chef-lieu', label: 'Chefs-lieux', lead: 'Canton du chef-lieu', prompt: 'capital', recall: 'chef-lieu' },
     { id: 'drapeau', label: 'Drapeaux', lead: 'Canton de ce drapeau', prompt: 'flag' },
   ],
   facts: [
     { key: 'capital', label: 'Chef-lieu' },
-    { key: 'joined', label: 'Dans la Confédération', format: 'year' },
+    { key: 'joined', label: 'Dans la Confédération' },
     { key: 'population', label: 'Population', format: 'population' },
     { key: 'area', label: 'Superficie', format: 'area' },
     { key: 'languages', label: 'Langues officielles', wide: true },
