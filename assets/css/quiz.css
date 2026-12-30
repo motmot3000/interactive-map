@@ -4,6 +4,9 @@
  *   [ 3/10 ]  Trouve : Pologne   |  tries  score  time  |  [ Je ne sais pas ]  [ x ]
  *
  * States: is-hit (right answer), is-wrong (one mistake), is-miss (answer shown), is-leaving ("Arrêter la partie ?").
+ *
+ * The bar changes shape with the width of the map, counted in rem (@container): a phone, or a tablet whose reader has
+ * asked for larger letters, get the same layout.
  */
 
 .hud {
@@ -32,10 +35,16 @@
   flex: none;
 }
 
+.hud .btn {
+  white-space: nowrap;
+}
+
 .hud__progress {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  gap: 5px;
   min-width: 62px;
   padding: 16px 10px;
   border-radius: 12px;
@@ -46,10 +55,16 @@
   line-height: 1;
 }
 
-.hud__progress small {
-  color: #f8dc9b;
+.hud__progress small,
+.hud__clock {
+  color: var(--gold-light);
   font-size: 0.7em;
   font-weight: 700;
+}
+
+/* The time is on the right of the bar, or here when the bar is too short */
+.hud__clock {
+  display: none;
 }
 
 /* ---------------------------------------------------------------- Question, then answer
@@ -139,7 +154,7 @@
   align-items: center;
   gap: 3px;
   color: var(--ink-3);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.1;
   white-space: nowrap;
@@ -168,12 +183,12 @@
   height: 12px;
   border-radius: 50%;
   background: var(--gold);
-  box-shadow: inset 0 0 0 2px var(--gold-deep);
+  box-shadow: inset 0 0 0 2px var(--gold-ink);
 }
 
 .tries .is-used {
-  background: var(--paper-3);
-  box-shadow: inset 0 0 0 2px var(--line-strong);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--line-control);
   transform: scale(0.75);
 }
 
@@ -243,8 +258,20 @@
   font-size: clamp(2.2rem, 1.3rem + 2.2vw, 3.2rem);
 }
 
+.is-fullscreen .hud__progress {
+  font-size: 1.625rem;
+}
+
+.is-fullscreen .hud__stat {
+  font-size: 1rem;
+}
+
+.is-fullscreen .hud__stat strong {
+  font-size: 1.5rem;
+}
+
 /* ---------------------------------------------------------------- Tablets: the bar takes the whole width */
-@media (max-width: 900px) {
+@container stage (max-width: 56.25rem) {
   .hud {
     top: 8px;
     left: 8px;
@@ -256,8 +283,13 @@
 
   .hud__progress {
     min-width: 52px;
-    padding: 14px 8px;
+    padding: 6px 8px;
     font-size: 1.0625rem;
+  }
+
+  .hud__clock {
+    display: block;
+    font-size: 0.8125rem;
   }
 
   .hud .hud__prompt {
@@ -296,7 +328,7 @@
 }
 
 /* ---------------------------------------------------------------- Phones: two rows, the question first */
-@media (max-width: 560px) {
+@container stage (max-width: 35rem) {
   .hud {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -327,22 +359,43 @@
     height: 26px;
   }
 
+  /* Two short lines: the tries, then the score, which takes both while a right answer is shown */
   .hud__side {
     grid-column: 2;
+    flex-direction: column;
+    align-items: flex-start;
     justify-self: start;
+    gap: 4px;
     padding: 0 0 0 8px;
     border-left: 0;
   }
 
-  /* The score only shows when it changes, in the place of the tries */
-  .hud__stat--score,
+  .hud__stat {
+    flex-flow: row wrap;
+    gap: 2px 5px;
+  }
+
+  .hud__stat strong {
+    font-size: 0.9375rem;
+  }
+
+  .hud__streak {
+    flex-basis: 100%;
+  }
+
+  .tries {
+    gap: 3px;
+    height: auto;
+  }
+
+  .tries i {
+    width: 10px;
+    height: 10px;
+  }
+
   .hud.is-hit .hud__stat--tries,
   .hud.is-miss .hud__stat--tries {
     display: none;
-  }
-
-  .hud.is-hit .hud__stat--score {
-    display: flex;
   }
 
   .hud__action {
@@ -357,5 +410,66 @@
 
   .hud__stop {
     grid-column: 4;
+  }
+}
+
+/* ---------------------------------------------------------------- Very narrow phones: the score only shows when it
+   changes, in the place of the tries and of the button, which is of no use then */
+@container stage (max-width: 22rem) {
+  .hud__stat--tries {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hud:not(.is-hit) .hud__stat--score {
+    display: none;
+  }
+
+  .hud.is-hit .hud__action {
+    visibility: hidden;
+  }
+}
+
+/* ---------------------------------------------------------------- Large letters on a phone: one thing under the other */
+@container stage (max-width: 17rem) {
+  .hud {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .hud__progress {
+    grid-row: auto;
+    flex-direction: row;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .hud__stop {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .hud .hud__prompt,
+  .hud__side,
+  .hud__action,
+  .hud__choice {
+    grid-column: 1 / -1;
+  }
+
+  .hud__stat--tries {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .hud:not(.is-hit) .hud__stat--score {
+    display: flex;
+  }
+
+  .hud .btn {
+    white-space: normal;
+  }
+
+  .hud__choice {
+    flex-direction: column;
   }
 }

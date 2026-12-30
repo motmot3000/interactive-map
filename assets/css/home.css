@@ -1,5 +1,8 @@
 /*
  * Cartes interactives — home page: header band, welcome message, map cards, how it works, classroom, footer band.
+ *
+ * The widths at which the layout changes are in em (1em = 16px, unless the reader has asked for larger letters): a page
+ * with large letters gets the layout of a smaller screen.
  */
 
 :root {
@@ -25,12 +28,11 @@ html {
 }
 
 /* ---------------------------------------------------------------- Header: a short band of old map
-   One row: compass rose, name and motto on the left, sections on the right. The height is fixed, so the page does not
-   move when the fonts arrive. */
+   One row: compass rose, name and motto on the left, sections on the right. The height does not depend on the text, so
+   the page does not move when the fonts arrive; it only grows for readers who have asked for larger letters. */
 .hero {
-  height: 128px;
-  padding-top: 18px;
-  overflow: hidden;
+  min-height: 128px;
+  padding: 18px 0 44px; /* 44 px at the bottom: the torn edge */
   /* Above 1100 px the torn edge is stretched instead of repeated: no pattern shows on a large screen */
   -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 30px) no-repeat, var(--torn-edge-bottom) bottom center / max(1100px, 100%) 36px no-repeat;
   mask: linear-gradient(#000 0 0) top / 100% calc(100% - 30px) no-repeat, var(--torn-edge-bottom) bottom center / max(1100px, 100%) 36px no-repeat;
@@ -95,12 +97,11 @@ html {
   color: #fff;
   font-size: clamp(1.6rem, 1.2rem + 1vw, 2.1rem);
   line-height: 1;
-  white-space: nowrap;
 }
 
 .hero__tagline {
   margin-top: 5px;
-  color: #fbe9c0;
+  color: var(--gold-pale);
   font-family: var(--font-display);
   font-size: 1.0625rem;
   font-style: italic;
@@ -144,7 +145,7 @@ html {
   align-items: center;
   gap: 16px;
   color: var(--navy);
-  font-size: clamp(2.4rem, 1.6rem + 2.4vw, 3.6rem);
+  font-size: min(clamp(2.4rem, 1.6rem + 2.4vw, 3.6rem), 15vw);
   line-height: 1.05;
 }
 
@@ -273,7 +274,7 @@ html {
   border-radius: var(--r-pill);
   background: var(--navy);
   color: #fff;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -615,7 +616,7 @@ html {
 }
 
 .site-footer__nav a:hover {
-  color: #f7e0a6;
+  color: var(--gold-light);
   text-decoration: underline;
   text-decoration-color: var(--gold);
 }
@@ -660,14 +661,14 @@ html {
 }
 
 /* Tablets: the section links are already in the header, the footer only keeps the maps */
-@media (max-width: 1000px) {
+@media (max-width: 62.5em) {
   .site-footer__page {
     display: none;
   }
 }
 
 /* The signature becomes a small caption above the logo */
-@media (max-width: 860px) {
+@media (max-width: 53.75em) {
   .made-by {
     flex-direction: column;
     align-items: flex-end;
@@ -675,7 +676,7 @@ html {
   }
 
   .made-by__text {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.2;
   }
 
@@ -685,7 +686,7 @@ html {
 }
 
 /* Phones: a single row, the maps and the signature */
-@media (max-width: 760px) {
+@media (max-width: 47.5em) {
   .site-footer {
     padding-top: 46px;
   }
@@ -721,14 +722,14 @@ html {
 }
 
 /* ---------------------------------------------------------------- Medium screens and phones */
-@media (max-width: 1080px) {
+@media (max-width: 67.5em) {
   .plates {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 /* One column: each step becomes a row, with its stamp on the left */
-@media (max-width: 860px) {
+@media (max-width: 53.75em) {
   .route {
     grid-template-columns: 1fr;
     gap: 32px;
@@ -766,7 +767,7 @@ html {
 }
 
 /* Tablets: tighter links, to stay on one row */
-@media (max-width: 1000px) {
+@media (max-width: 62.5em) {
   .hero__links a {
     padding: 8px 10px;
     font-size: 0.875rem;
@@ -782,17 +783,17 @@ html {
 }
 
 /* Small tablets and phones: the band only keeps the compass rose, the name and the motto */
-@media (max-width: 760px) {
+@media (max-width: 47.5em) {
   .hero__links {
     display: none;
   }
 }
 
 /* Phones: an even shorter band, so the first map shows on the first screen */
-@media (max-width: 680px) {
+@media (max-width: 42.5em) {
   .hero {
-    height: 104px;
-    padding-top: 16px;
+    min-height: 104px;
+    padding: 16px 0 38px;
   }
 
   .hero__brand {
@@ -826,7 +827,7 @@ html {
   }
 
   .plates {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .notebook {
@@ -837,5 +838,19 @@ html {
 
   .notebook__list {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Large letters on a phone: no room left beside the stamps. At the normal size, no screen is concerned. */
+@media (max-width: 19em) {
+  .route__step {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .route__step .stamp {
+    grid-row: auto;
+    margin-bottom: 16px;
   }
 }

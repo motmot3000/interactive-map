@@ -20,16 +20,20 @@ body.app {
   overscroll-behavior: none;
 }
 
-/* ---------------------------------------------------------------- Top bar: a strip of the old map */
+/* ---------------------------------------------------------------- Top bar: a strip of the old map
+   What it contains depends on its own width, counted in rem (@container): the bar also folds when the reader has asked
+   for larger letters. Its two sides share the room that is left, which keeps the tabs in the middle. */
 .topbar {
+  container: topbar / inline-size;
   position: relative;
   z-index: 30;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  height: 62px;
-  padding: 0 max(14px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+  gap: 4px 12px;
+  min-height: 62px;
+  padding: 4px max(14px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left));
   border-bottom: 2px solid var(--gold);
   background-image:
     radial-gradient(135% 120% at 50% 40%, rgba(15, 23, 42, 0.2) 0%, rgba(15, 23, 42, 0.5) 55%, rgba(15, 23, 42, 0.68) 85%),
@@ -39,16 +43,16 @@ body.app {
 
 .topbar__start {
   display: flex;
+  flex: 1 1 0;
   align-items: center;
   gap: 10px;
-  min-width: 0;
 }
 
 .topbar__back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 44px;
+  min-height: 44px;
   padding: 0 16px 0 4px;
   border-radius: var(--r-pill);
   color: #fff;
@@ -82,7 +86,6 @@ body.app {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  min-width: 0;
   padding-left: 14px;
   border-left: 1px solid rgba(255, 255, 255, 0.28);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
@@ -99,7 +102,7 @@ body.app {
   padding: 3px 10px;
   border-radius: var(--r-pill);
   background: rgba(255, 253, 248, 0.16);
-  color: #f8dc9b;
+  color: var(--gold-light);
   font-size: var(--text-s);
   font-weight: 700;
   white-space: nowrap;
@@ -107,13 +110,14 @@ body.app {
 }
 
 .topbar > .segmented {
-  justify-self: center;
+  flex: none;
   background: rgba(255, 253, 248, 0.94);
   box-shadow: 0 0 0 2px var(--gold), 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .topbar__end {
   display: flex;
+  flex: 1 1 0;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
@@ -134,6 +138,7 @@ body.app {
 
 /* ---------------------------------------------------------------- Stage: the map fills everything under the top bar */
 .stage {
+  container: stage / inline-size; /* for the quiz bar, see quiz.css */
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
@@ -158,6 +163,7 @@ body.app {
 
 /* Focus ring drawn above the map: an inset shadow on the element itself would stay hidden under the drawing */
 .map-view:focus-visible {
+  outline-offset: -4px;
   box-shadow: none;
 }
 
@@ -166,7 +172,7 @@ body.app {
   position: absolute;
   inset: 0;
   z-index: 5;
-  box-shadow: inset 0 0 0 4px var(--gold-deep), inset 0 0 0 6px var(--paper);
+  box-shadow: inset 0 0 0 4px var(--gold-ink), inset 0 0 0 6px var(--paper);
   pointer-events: none;
 }
 
@@ -185,7 +191,7 @@ body.app {
   left: 220px;
   right: 480px;
   bottom: 16px;
-  z-index: 9;
+  z-index: 11;
   width: fit-content;
   margin: 0 auto;
   padding: 8px 16px;
@@ -199,10 +205,8 @@ body.app {
   transition: opacity var(--t-med) var(--ease);
 }
 
-@media (min-width: 1100px) {
-  .map-view:focus-visible + .map-help {
-    opacity: 1;
-  }
+.map-view:focus-visible + .map-help {
+  opacity: 1;
 }
 
 /* Compass rose: north is up */
@@ -319,7 +323,7 @@ body[data-mode="quiz"] .region.is-hover:not(.is-hit, .is-retry, .is-miss, .is-wr
 
 .region.is-retry {
   fill: url(#dots-map);
-  stroke: #a86d0a;
+  stroke: var(--retry-ink);
 }
 
 .region.is-miss,
@@ -356,7 +360,7 @@ pattern[id^="dots"] .pattern-bg {
 }
 
 pattern[id^="dots"] .pattern-ink {
-  fill: var(--retry);
+  fill: var(--retry-ink);
 }
 
 .legend-defs {
@@ -503,7 +507,7 @@ pattern[id^="dots"] .pattern-ink {
 
 .map-marker[data-state~="retry"]::before {
   background: var(--retry);
-  border-color: #a86d0a;
+  border-color: var(--retry-ink);
 }
 
 .map-marker[data-state~="miss"]::before,
@@ -621,7 +625,7 @@ pattern[id^="dots"] .pattern-ink {
 
 .map-tooltip .code {
   background: rgba(255, 255, 255, 0.16);
-  color: #f8dc9b;
+  color: var(--gold-light);
 }
 
 /* Country outside the map */
@@ -658,7 +662,8 @@ pattern[id^="dots"] .pattern-ink {
 }
 
 .map-controls__group .icon-btn:focus-visible {
-  box-shadow: inset 0 0 0 3px var(--gold-deep);
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 3px var(--gold-ink);
 }
 
 .map-controls__group .icon-btn + .icon-btn {
@@ -685,7 +690,7 @@ pattern[id^="dots"] .pattern-ink {
   border-radius: var(--r-pill);
   background: rgba(255, 253, 248, 0.92);
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   line-height: 1;
   box-shadow: 0 2px 6px rgba(26, 34, 51, 0.15);
@@ -746,20 +751,35 @@ pattern[id^="dots"] .pattern-ink {
 }
 
 /* ---------------------------------------------------------------- Smaller screens */
-/* The quiz bar needs the place of the compass rose */
+/* The quiz bar needs the place of the compass rose. The keyboard shortcuts go beside the rose or, during a game, to the
+   bottom of the map */
 @media (max-width: 1100px) {
   body[data-mode="quiz"] .map-compass {
     opacity: 0;
   }
-}
 
-@media (max-width: 900px) {
-  .topbar {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    height: 58px;
-    padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  .map-help {
+    top: 16px;
+    right: calc(min(23.25rem, 44vw) + 32px); /* the notebook */
+    bottom: auto;
+    left: 88px;
+    margin: 0;
   }
 
+  .stage:has(.hud:not(.is-hidden)) .map-help {
+    top: auto;
+    right: 80px;
+    bottom: 56px;
+    left: 16px;
+  }
+
+  /* It covers a part of the map: once moving from region to region, one knows the keys */
+  .map-view.is-keynav + .map-help {
+    opacity: 0;
+  }
+}
+
+@container topbar (max-width: 56.25rem) {
   .topbar__back {
     padding: 0 4px;
   }
@@ -782,18 +802,57 @@ pattern[id^="dots"] .pattern-ink {
     font-size: 1.55rem;
   }
 
-  .topbar__count,
-  .tool-fullscreen {
+  .topbar__count {
     display: none;
   }
 
-  .topbar .segmented {
+  .topbar__start,
+  .topbar__end {
+    flex: 0 1 auto;
+  }
+
+  .topbar > .segmented {
+    margin: 0 auto;
     padding: 3px;
   }
 
-  .topbar .segmented button {
+  .topbar > .segmented button {
     min-height: 38px;
     padding: 0 12px;
+  }
+}
+
+@container topbar (max-width: 35rem) {
+  .topbar__title h1 {
+    font-size: 1.4rem;
+  }
+}
+
+/* No room for everything on one row: the tabs take the second one */
+@container topbar (max-width: 21.5rem) {
+  .topbar__end {
+    margin-left: auto;
+  }
+
+  .topbar > .segmented {
+    order: 1;
+    flex: 1 1 100%;
+    margin: 0;
+  }
+
+  .topbar > .segmented button {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    min-height: 58px;
+    padding: 3px max(8px, env(safe-area-inset-right)) 3px max(8px, env(safe-area-inset-left));
+  }
+
+  .tool-fullscreen {
+    display: none;
   }
 
   .map-controls {
@@ -830,10 +889,10 @@ pattern[id^="dots"] .pattern-ink {
     left: 8px;
     bottom: 12px;
   }
-}
 
-@media (max-width: 560px) {
-  .topbar__title h1 {
-    font-size: 1.4rem;
+  .map-help {
+    top: 10px;
+    right: 10px;
+    left: 72px;
   }
 }

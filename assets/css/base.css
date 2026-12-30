@@ -71,6 +71,8 @@
   --gold-deep: #c8912b;
   --gold-ink: #7d5408;
   --gold-soft: #fbedc8;
+  --gold-light: #f8dc9b; /* figures on navy */
+  --gold-pale: #fbe9c0;  /* motto on the old map */
   --cream: #f7f2e8;
   --paper: #fffdf8;
   --paper-2: #f6efe0;
@@ -80,6 +82,7 @@
   --ink-3: #635c4c;
   --line: #e4dccb;
   --line-strong: #cdbd99;
+  --line-control: #94794a; /* outline of a field, a switch, an empty star: 3:1 on every paper */
 
   /* Map: school atlas. The tints are also written in tools/cartes/build.mjs, for the thumbnails. */
   --sea: #a9d4ea;
@@ -88,7 +91,7 @@
   --graticule: rgba(255, 255, 255, 0.55);
   --ctx: #e6d9bc;
   --ctx-line: #cdb88c;
-  --ctx-ink: #7a5a35;
+  --ctx-ink: #755631;
   --mute: #fffaee;
   --mute-line: #a98e60;
   --tint-0: #f3d27f;
@@ -102,6 +105,7 @@
   --hit: #2a9364;
   --hit-ink: #1c6e49;
   --retry: #e39a1c;
+  --retry-ink: #a86d0a;
   --retry-soft: #fdedc9;
   --miss: #d6453a;
   --miss-ink: #b3342a;
@@ -131,7 +135,8 @@
   --t-med: 240ms;
   --t-slow: 420ms;
 
-  --focus: 0 0 0 2px var(--paper), 0 0 0 5px var(--gold-deep);
+  /* Paper shows on the dark bands, gold ink on everything light: 3:1 at least on every background */
+  --focus: 0 0 0 2px var(--paper), 0 0 0 5px var(--gold-ink);
 
   /* A single content column: header, sections and footer line up */
   --page: 1240px;
@@ -216,8 +221,10 @@ a {
   outline: none;
 }
 
+/* Shadows are not drawn in the high contrast mode of Windows; the transparent outline becomes visible there */
 :focus-visible {
-  outline: none;
+  outline: 3px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--focus);
 }
 
@@ -308,6 +315,24 @@ a {
   }
 }
 
+/* 44 px under the finger, whatever the size to the eye: an invisible layer makes up for what is missing around it */
+.segmented button,
+.hero__emblem,
+.hero__links a,
+.site-footer a {
+  --missing: calc((100% - max(100%, 44px)) / 2);
+  position: relative;
+}
+
+.segmented button::after,
+.hero__emblem::after,
+.hero__links a::after,
+.site-footer a::after {
+  content: "";
+  position: absolute;
+  inset: var(--missing);
+}
+
 /* Buttons */
 .btn {
   --btn-bg: var(--paper);
@@ -318,16 +343,16 @@ a {
   justify-content: center;
   gap: 8px;
   min-height: 46px;
-  padding: 0 20px;
+  padding: 4px 20px;
   border: 1.5px solid var(--btn-line);
   border-radius: 12px;
   background: var(--btn-bg);
   color: var(--btn-fg);
   font-weight: 700;
   font-size: var(--text-m);
-  line-height: 1;
+  line-height: 1.15;
+  text-align: center;
   text-decoration: none;
-  white-space: nowrap;
   transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -372,9 +397,14 @@ a {
 
 .btn--lg {
   min-height: 52px;
-  padding: 0 24px;
+  padding: 4px 24px;
   font-size: 1.0625rem;
   border-radius: 14px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 /* Not a control, only the look of one: "En préparation" */
@@ -413,12 +443,11 @@ a {
   display: inline-flex;
   padding: 4px;
   gap: 4px;
-  border-radius: var(--r-pill);
+  border-radius: 24px; /* a pill on one row, and still a neat box when large letters need several */
   background: var(--paper-3);
 }
 
 .segmented button {
-  position: relative;
   min-height: 40px;
   padding: 0 18px;
   border: 0;
@@ -442,12 +471,9 @@ a {
   box-shadow: 0 2px 6px -2px rgba(11, 42, 90, 0.55);
 }
 
-.segmented button:focus-visible {
-  box-shadow: var(--focus);
-}
-
 .segmented--block {
   display: flex;
+  flex-wrap: wrap;
 }
 
 .segmented--block button {
@@ -478,7 +504,7 @@ a {
   width: 46px;
   height: 28px;
   border-radius: 99px;
-  background: var(--line-strong);
+  background: var(--line-control);
   transition: background-color var(--t-fast) var(--ease);
 }
 
@@ -504,6 +530,8 @@ a {
 }
 
 .switch input:focus-visible + .switch__track {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--focus);
 }
 
@@ -523,20 +551,31 @@ a {
 }
 
 .chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   min-height: 36px;
   padding: 0 14px;
   border: 1.5px solid var(--line);
-  border-radius: var(--r-pill);
+  border-radius: 18px;
   background: var(--paper);
   color: var(--navy);
   font-size: var(--text-s);
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.15;
+  text-align: left;
   text-decoration: none;
+  overflow-wrap: anywhere;
   transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+/* 36 px to the eye, 44 px under the finger: the pressable area takes half of the gap between two rows (.chips) */
+button.chip::after {
+  content: "";
+  position: absolute;
+  inset: -5.5px -4.5px;
 }
 
 button.chip:hover,
@@ -549,6 +588,7 @@ a.chip:hover {
 .chip--static {
   color: var(--ink-3);
   background: transparent;
+  border-color: var(--line-strong);
   border-style: dashed;
 }
 
@@ -562,14 +602,39 @@ a.chip:hover {
 .stars .icon {
   width: 1.15em;
   height: 1.15em;
-  fill: var(--paper-3);
-  stroke: var(--line-strong);
+  fill: var(--paper);
+  stroke: var(--line-control);
   stroke-width: 1.5;
 }
 
 .stars .icon.is-on {
   fill: var(--gold);
-  stroke: var(--gold-deep);
+  stroke: var(--gold-ink);
+}
+
+/* High contrast mode of Windows: backgrounds are removed there, and with them the only sign of what is on */
+@media (forced-colors: active) {
+  .segmented button[aria-pressed="true"],
+  .icon-btn[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .switch__track {
+    border: 2px solid ButtonText;
+  }
+
+  .switch__track::after {
+    top: 1px;
+    left: 1px;
+    background: ButtonText;
+  }
+
+  .switch input:checked + .switch__track {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -6,6 +6,7 @@
  */
 
 .sheet {
+  container: sheet / inline-size; /* for large letters, see the end of the file */
   position: absolute;
   top: 16px;
   right: max(16px, env(safe-area-inset-right));
@@ -13,7 +14,8 @@
   z-index: 20;
   display: flex;
   flex-direction: column;
-  width: 372px;
+  width: min(23.25rem, 44vw); /* 372 px, more when the letters are larger */
+  padding-bottom: var(--keyboard, 0); /* on-screen keyboard, see atlas-sheet.js */
   border-radius: var(--r-lg);
   /* The paper of the notebook: the pixel world map */
   background: var(--cream) url("../img/fond-carte-pixel.webp") 38% center / cover no-repeat;
@@ -75,6 +77,7 @@
 
 .actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding: 12px 16px 14px;
 }
@@ -86,7 +89,7 @@
 }
 
 .actions__row .btn {
-  padding: 0 10px;
+  padding: 0 6px;
 }
 
 /* ---------------------------------------------------------------- Search */
@@ -108,7 +111,7 @@
   width: 100%;
   height: 48px;
   padding: 0 48px 0 46px;
-  border: 2px solid var(--line-strong);
+  border: 2px solid var(--line-control);
   border-radius: 14px;
   background: var(--paper);
   font-size: var(--text-m);
@@ -209,7 +212,8 @@
 }
 
 .index__item:focus-visible {
-  box-shadow: inset 0 0 0 3px var(--gold-deep);
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 3px var(--gold-ink);
 }
 
 .index__flag {
@@ -235,18 +239,20 @@
 /* Never cut: "Appenzell Rhodes-Extérieures" and "Appenzell Rhodes-Intérieures" only differ at the end */
 .index__name {
   font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
 .index__sub {
   color: var(--ink-3);
   font-size: var(--text-s);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .sources {
   margin-top: 22px;
   color: var(--ink-3);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.45;
 }
 
@@ -284,10 +290,14 @@
   align-items: start;
 }
 
-/* The focus goes to the title when a card or the report opens: it is read aloud, no ring needed */
-.card h2:focus,
-.report h2:focus {
+/* The focus goes to the title when a card or the report opens, so that it is read aloud. It is not a button: with the
+   keyboard, a rule under it shows where one is, without a ring */
+.card h2:focus-visible,
+.report h2:focus-visible {
+  outline: none;
   box-shadow: none;
+  text-decoration: underline 3px var(--gold-ink);
+  text-underline-offset: 0.18em;
 }
 
 .card h2 {
@@ -398,7 +408,7 @@
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px 6px;
 }
 
 .card__actions {
@@ -682,12 +692,6 @@
 }
 
 /* ---------------------------------------------------------------- Smaller screens */
-@media (max-width: 900px) {
-  .sheet {
-    width: min(372px, 44vw);
-  }
-}
-
 /* Phone held sideways: little height, the choices come before the explanations */
 @media (max-height: 520px) {
   .setup {
@@ -728,6 +732,7 @@
     height: var(--sheet-height, min(46dvh, 420px));
     max-height: none;
     border-radius: var(--r-xl) var(--r-xl) 0 0;
+    overflow: visible; /* for the pressable area of the handle */
     box-shadow: 0 -2px 0 var(--gold), 0 -10px 26px -12px rgba(26, 34, 51, 0.32);
   }
 
@@ -735,17 +740,26 @@
     transform: translateY(calc(100% + 24px));
   }
 
-  /* The whole strip can be pulled, not only the small bar drawn in it */
+  /* The whole strip can be pulled, not only the small bar drawn in it, and so can the edge of the map just above: 44 px
+     under the finger */
   .sheet__handle {
+    position: relative;
     display: block;
     flex: none;
     width: 100%;
     height: 30px;
     padding: 0;
     border: 0;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
     background: var(--cream);
     cursor: grab;
     touch-action: none;
+  }
+
+  .sheet__handle::after {
+    content: "";
+    position: absolute;
+    inset: -14px 0 0;
   }
 
   .sheet__handle::before {
@@ -759,8 +773,8 @@
   }
 
   .sheet__handle:focus-visible {
-    box-shadow: inset 0 0 0 3px var(--gold-deep);
-    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    outline-offset: -4px;
+    box-shadow: inset 0 0 0 3px var(--gold-ink);
   }
 
   .sheet__head {
@@ -832,5 +846,36 @@
 
   .report__score strong {
     font-size: 3rem;
+  }
+}
+
+/* Narrow phones: "Nouvelle partie" takes a little of the room of "Réglages", to stay on one line */
+@container sheet (max-width: 22rem) {
+  .actions__row {
+    grid-template-columns: auto auto;
+  }
+}
+
+/* ---------------------------------------------------------------- Large letters
+   The notebook holds few of them: what was side by side goes one under the other. The width is counted in rem: at the
+   normal size, no screen is concerned. */
+@container sheet (max-width: 17rem) {
+  .index__item {
+    grid-template-columns: 2.7rem minmax(0, 1fr);
+  }
+
+  .index__item .index__text + .code {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .facts,
+  .actions__row,
+  .report__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card__actions {
+    flex-direction: column;
   }
 }
