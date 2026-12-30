@@ -290,9 +290,17 @@ gauche, sources et gravures à droite). Les bords déchirés s'étirent au-delà
 
 L'écran de carte est plein cadre sous une bande de 62 px (58 px sous 900 px). Le fond dessiné couvre toujours toute la
 scène ; la caméra cadre le pays dans la zone libre (hors carnet, bandeau, échelle et, sur téléphone, commandes de zoom).
-Bureau : carnet de 372 px à droite, zoom en bas à droite, rose des vents en haut à gauche, échelle en bas à gauche,
-mini-carte au-dessus d'elle. Téléphones et tablettes en portrait : carnet collé en bas (46 % au plus, repliable),
-bandeau de quiz sur deux rangs sous 560 px pour que le nom tienne en entier.
+Bureau : carnet de 372 px à droite (à la hauteur de son contenu pour les réglages et le bilan), zoom en bas à droite,
+rose des vents en haut à gauche, échelle en bas à gauche, mini-carte au-dessus d'elle. Téléphones et tablettes en
+portrait : carnet collé en bas, tiré par sa poignée entre trois hauteurs (replié, 46 % au plus, plein écran), qui monte
+seul pendant une recherche ; bandeau de quiz sur deux rangs sous 560 px pour que le nom tienne en entier.
+
+### Named Rules
+**La règle du pied fixe.** Ce qu'on fait ensuite (« Commencer », « Rejouer mes erreurs », « Nouvelle partie ») est dans le
+pied du carnet, qui ne défile jamais : on ne cherche pas le bouton suivant, sur aucun écran.
+
+**La règle du nom entier.** Un nom de région n'est jamais coupé, ni dans la liste, ni dans une question : il passe à la
+ligne.
 
 ## Elevation & Depth
 
@@ -343,7 +351,8 @@ déchiré du parchemin de la v1 ; les drapeaux sont collés comme des autocollan
 
 ### Inputs / Fields
 - **Style:** recherche de 48 px, filet sable de 2 px, coins de 14 px, loupe marine ; posée sur la carte pixelisée dans
-  l'en-tête du carnet.
+  l'en-tête du carnet. Sous elle, une consigne d'une ligne (« Choisis un pays, ici ou sur la carte. »), remplacée par le
+  nombre de résultats pendant une recherche.
 - **Focus:** filet marine et halo doré.
 
 ### Navigation
@@ -354,16 +363,25 @@ déchiré du parchemin de la v1 ; les drapeaux sont collés comme des autocollan
 
 ### Bandeau de quiz (signature)
 Calque papier à liseré doré centré en haut : compteur marine (« 3/10 » en Manrope), question sur une ligne
-(« Trouve : Pays-Bas », nom en IM Fell), trois essais dorés, score avec « 3 d'affilée » en vert dessous, temps, « Je ne sais pas » et
-« Arrêter ». Bonne réponse : ligne verte, coche, liseré vert et petit rebond. Réponse montrée : ligne vermillon,
-pictogramme de repère et bouton « Suivant ». Sous 560 px, deux rangs.
+(« Trouve : Pays-Bas », nom en IM Fell ; le nom passe dessous quand la place manque), trois essais dorés avec leur
+nombre écrit (« 2 essais »), score « du 1er coup » avec « 3 d'affilée » en vert dessous, temps, bouton « Je ne sais pas »
+en toutes lettres et croix « Arrêter la partie ». La largeur minimale de la question garde les boutons à la même place.
+
+- **Bonne réponse :** ligne verte, coche, liseré vert et petit rebond.
+- **Réponse montrée :** ligne vermillon, pictogramme de repère et bouton « Suivant » à la place de « Je ne sais pas ». Le
+  jeu attend, le chrono s'arrête ; la carte revient ensuite à la vue d'avant.
+- **Rappel :** la réponse redit ce qui était demandé (« Pologne, capitale Varsovie », ou le drapeau).
+- **Quitter :** « Arrêter la partie ? » dans le même bandeau, « Continuer » en premier ; jamais de modale.
+
+Sous 560 px, deux rangs.
 
 ### Bilan (signature)
 Dans le carnet, à la place de la fiche : la rose des vents de Bowen en sceau cerclé d'or, trois étoiles qui s'allument
 une à une (3 sans faute, 2 dès 80 %, 1 dès 50 %), titre (« Sans faute, bravo ! », « Bien joué ! », « Expédition
 réussie », « Continue l'exploration »), score en Manrope 800, trois cases qui se lisent comme une phrase (« 80 % du 1er
-coup », « 0:08 au chrono », « 5 d'affilée »), la légende de la carte corrigée avec ses nombres, les erreurs en puces qui
-volent vers leur région. La carte reste nette et se cadre sur les corrections.
+coup », « 0:08 au chrono », « 5 d'affilée »), les erreurs en puces qui volent vers leur région, la légende de la carte
+corrigée avec ses nombres. Dans le pied : « Rejouer mes 2 erreurs », « Nouvelle partie », « Réglages ». La carte reste
+nette et se cadre sur les corrections. Sur téléphone, le sceau laisse la place au score.
 
 ### Timbres (signature de l'accueil)
 Gravures du domaine public (rose des vents de Bowen, monstre marin de Münster, navire *Victoria* de Magellan sur la

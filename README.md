@@ -10,19 +10,25 @@ En ligne : https://cartes-interactives.lecagibi.ch/
 ## Ce qu'on y fait
 
 - **Explorer** : la carte remplit tout l'écran, mer et pays voisins compris, sans bord visible ; atlas politique en
-  couleurs pastel (deux régions voisines n'ont jamais la même teinte), méridiens et parallèles, rose des vents ; zoom à la molette,
-  au pincement ou aux boutons ; glisser avec inertie ; double-clic pour zoomer ; noms qui apparaissent selon la place
-  disponible (numéros de départements, codes des cantons) ; échelle graphique en km ; mini-carte dès qu'on zoome ;
-  plein écran pour le TBI.
-- **Fiches** : capitale ou chef-lieu, population, superficie, langues, monnaie ou entrée dans la Confédération,
-  région, et voisins cliquables pour passer d'une région à l'autre.
-- **Quiz** : trois types de questions par carte (noms, capitales ou chefs-lieux ou préfectures, drapeaux ou numéros),
-  10, 20 ou toutes les questions, trois essais par question, sur une carte muette. Après le troisième, la carte montre
-  la bonne réponse. À la fin, le bilan s'ouvre à la place de la fiche, comme la légende de la carte corrigée : jusqu'à
-  trois étoiles, score, record, nombre de régions par type de correction, erreurs à revoir sur la carte, puis révision
-  des seules erreurs. Le meilleur résultat de chaque carte s'affiche en étoiles sur l'accueil.
-- **Accessibilité** : clavier (recherche, flèches pour se déplacer, Entrée pour parcourir les régions), correction
-  jamais portée par la couleur seule (motifs hachuré et pointillé), `prefers-reduced-motion` respecté.
+  couleurs pastel (deux régions voisines n'ont jamais la même teinte), méridiens et parallèles, rose des vents ; zoom à
+  la molette, au pincement ou aux boutons ; glisser avec inertie ; double-clic pour zoomer ; noms qui apparaissent selon
+  la place disponible (numéros de départements, codes des cantons) ; échelle graphique en km ; mini-carte dès qu'on
+  zoome ; plein écran pour le TBI.
+- **Chercher** : par nom, capitale, numéro, code ou région ; le meilleur résultat est toujours le premier, et une faute de
+  frappe (« portugual ») propose le bon nom.
+- **Fiches** : capitale ou chef-lieu, population, superficie, langues, monnaie ou entrée dans la Confédération, région, et
+  voisins cliquables. En fermant une fiche, on retrouve sa place dans la liste.
+- **Quiz** : trois types de questions par carte (noms, capitales ou chefs-lieux ou préfectures, drapeaux ou numéros), 10,
+  20 ou toutes les questions, trois essais par question, sur une carte muette. Après le troisième, la carte montre la
+  bonne réponse et attend « Suivant » : le chrono s'arrête pendant la correction. Quitter une partie commencée demande
+  toujours une confirmation. À la fin, le bilan s'ouvre à la place de la fiche : jusqu'à trois étoiles, score, record,
+  erreurs à revoir sur la carte, puis une partie avec les seules erreurs. Le meilleur résultat de chaque carte s'affiche
+  en étoiles sur l'accueil.
+- **Téléphone** : le carnet se tire du doigt (replié, à mi-hauteur, plein écran) ; il monte tout seul pendant une
+  recherche, pour que les résultats restent visibles au-dessus du clavier. Le bouton Retour ferme la fiche au lieu de
+  quitter la carte.
+- **Accessibilité** : clavier (recherche, flèches pour se déplacer, Entrée pour parcourir les régions), correction jamais
+  portée par la couleur seule (motifs hachuré et pointillé), `prefers-reduced-motion` respecté.
 
 ## Lancer en local
 
@@ -40,16 +46,56 @@ sont intégrées aux pages.
 
 ```
 index.html                 accueil (message de bienvenue, cartes, fonctionnement)
-maps/<carte>/index.html    page de la carte : SVG intégré entre <!-- carte:debut --> et <!-- carte:fin -->
-maps/<carte>/data.js       données de la carte (fiches, questions, sources) : window.ATLAS_MAP
+maps/<carte>/index.html    page de la carte ; le SVG entre <!-- map:start --> et <!-- map:end --> est généré
+maps/<carte>/data.js       réglages, questions et fiches de la carte : window.ATLAS_MAP
 maps/<carte>/drapeaux/     drapeaux (Europe : flag-icons, licence MIT ; Suisse : armoiries cantonales)
-assets/css/                base.css (jetons, composants), map.css (écran de carte), home.css (accueil)
-assets/js/atlas-map.js     moteur de carte : caméra, gestes, écritures, repères, mini-carte
-assets/js/atlas-game.js    modes Explorer et Quiz, communs à toutes les cartes
+assets/js/                 scripts, voir « Reprendre le code »
+assets/css/                base.css (couleurs, polices, composants communs), home.css et torn-edges.css (accueil),
+                           map.css (carte), sheet.css (carnet), quiz.css (bandeau du quiz)
 assets/fonts/              IM Fell DW Pica, IM Fell English SC et Manrope (SIL OFL, voir OFL.txt)
 assets/img/                carte ancienne et carte pixelisée de la v1, gravures du domaine public, vignettes des cartes
                            (chaque image porte son origine dans un fichier .json voisin)
 tools/cartes/              génération des fonds de carte à partir de données ouvertes
+tools/tests/               tests de bout en bout
+```
+
+## Reprendre le code
+
+Le code et ses commentaires sont en anglais ; les textes affichés, en français. Chaque fichier commence par un résumé de
+son rôle. Les scripts ajoutent tous à un seul objet global, `Atlas`, dans l'ordre des balises `<script>` :
+
+| Fichier (`assets/js/`) | Rôle |
+|---|---|
+| `icons.js` | les pictogrammes SVG |
+| `atlas-utils.js` | petites fonctions communes : textes, nombres à la française, stockage, étoiles |
+| `atlas-sound.js` | les sons du quiz |
+| `atlas-map.js` | le moteur de carte : caméra, gestes, noms, épingles, mini-carte. Il ne sait rien des fiches ni du quiz |
+| `atlas-sheet.js` | le carnet : colonne à droite, ou feuille à tirer sur téléphone |
+| `atlas-explore.js` | mode Explorer : recherche, liste, fiches |
+| `atlas-quiz.js` | mode Quiz : réglages, partie, bandeau, bilan |
+| `atlas-app.js` | l'assemblage : modes, barre du haut, adresse et bouton Retour |
+| `home.js` | l'accueil |
+
+Pour s'y retrouver :
+
+- **Une partie de quiz** passe d'une phase à l'autre (`question`, `found`, `shown`) ; le bandeau est toujours redessiné à
+  partir de la phase (`renderHud`), jamais retouché à la main.
+- **Un appui sur la carte** arrive du moteur (`activate`) avec toutes les régions possibles sous le doigt ;
+  `atlas-app.js` le donne au mode affiché.
+- **L'état d'une région** (`hit`, `miss`, `selected`…) est une classe CSS `is-…`, réglée par `map.setState()`.
+- **Dans la console du navigateur**, `Atlas.app` donne accès à tout : `Atlas.app.map.flyTo('FR')`,
+  `Atlas.app.quiz.game`…
+- **Les records des élèves** sont enregistrés sous `cartes:record:<carte>:<question>:<nombre>:<petites régions>` : changer
+  l'`id` d'une carte ou d'une question les ferait disparaître.
+
+### Avant une mise en ligne
+
+Les navigateurs gardent les scripts et les styles en mémoire plusieurs jours. Chaque page les appelle donc avec un numéro
+de version (`atlas-app.js?v=2.1`) : le changer partout dès qu'un fichier de `assets/js/`, de `assets/css/` ou un `data.js`
+a bougé, sinon un visiteur peut recevoir une page neuve avec d'anciens scripts.
+
+```sh
+sed -i 's/?v=[0-9.]*/?v=2.2/' index.html maps/*/index.html
 ```
 
 ## Fonds de carte
@@ -74,23 +120,51 @@ du téléphone au TBI ; le pays de départ et son cadrage sont inscrits dans le 
 garde tout son détail près du pays et s'allège au loin, et les tracés sont écrits en coordonnées relatives : les pages
 pèsent de 90 à 160 Ko.
 
-Le moteur ne dépend pas d'une carte précise : une nouvelle carte (le monde, par exemple) demande un fond généré par
-`build.mjs`, un `data.js` et une page copiée sur les autres.
+## Ajouter une carte
+
+1. **Le fond** : écrire une fonction dans `tools/cartes/build.mjs` sur le modèle des autres (projection, cadre, régions,
+   voisins, noms des mers), l'ajouter à `builds`, puis la lancer. Ce que la page attend du SVG est décrit en tête du
+   fichier.
+2. **La page** : copier un dossier de `maps/`, changer les textes de `index.html` et écrire `data.js`.
+3. **L'accueil** : ajouter une planche dans `index.html` (`data-record` = l'`id` de la carte) et un lien en pied de page.
+4. **Les tests** : ajouter la carte à `specs/home.mjs` et à `MAPS` dans `specs/layout.mjs`.
+
+Réglages de `data.js` :
+
+| Réglage | Rôle |
+|---|---|
+| `id` | nom du dossier et clé des records : à ne plus changer ensuite |
+| `title` | nom de la carte dans le bilan |
+| `noun` | les mots de l'interface : `one`, `many`, `search` (champ de recherche), `neighbors` |
+| `labels` | `caps: true` pour des noms en capitales ; `short: 'code'` pour écrire le code quand le nom ne tient pas |
+| `sort` | ordre de la liste : `'name'` ou `'code'` |
+| `maxZoom` | zoom maximal, en nombre de fois la vue de départ |
+| `small`, `smallLabel` | codes des très petites régions (repère rond) et texte de l'option qui les retire du quiz |
+| `flags` | dossier des drapeaux, si les régions en ont (`flag`, et `square: true` pour un drapeau carré) |
+| `questions` | `id` (clé des records), `label` (bouton), `lead` (début de la question), `prompt` (ce qu'on montre : `'name'`, `'code'`, `'flag'` ou un champ de la fiche), `recall` (mot rappelé avec la réponse : « Pologne, capitale Varsovie ») |
+| `facts` | les cases de la fiche : `key`, `label`, `format` (`population`, `area`, `eu`), `wide` pour toute la largeur |
+| `sources` | sources affichées sous la liste et les fiches |
+| `regions` | une entrée par code du SVG : `name`, `capital`, `population`, `populationYear`, `area` ; au besoin `official`, `region`, `note`, et `aliases` (autres noms compris par la recherche : « Hollande ») |
 
 ## Tests
 
-Tests de bout en bout dans le Google Chrome installé (aucun navigateur à télécharger) :
+Tests de bout en bout dans le Google Chrome installé (aucun navigateur à télécharger), souris et doigt compris :
 
 ```sh
 cd tools/tests
 npm install
-npm test
+npm test              # tout
+npm test -- quiz      # seulement les tests dont le nom contient « quiz »
 ```
 
-Ils vérifient l'accueil (message de bienvenue et liens des cartes), la cohérence des trois cartes (régions, fiches, drapeaux), le plein
-cadre sur six tailles d'écran (fond sans bord, pays entier, échelle), l'exploration (fiche, voisins, recherche), la
-navigation (boutons, molette, recadrage, mini-carte), une partie de quiz complète avec correction et bilan dans le
-panneau, la révision des erreurs, l'enregistrement du record, le clavier et l'affichage téléphone.
+| Fichier (`tools/tests/`) | Ce qui est vérifié |
+|---|---|
+| `specs/home.mjs` | l'accueil, les étoiles des records, et la cohérence des trois cartes (régions, fiches, drapeaux) |
+| `specs/layout.mjs` | sur chaque taille d'écran : fond sans bord, pays entier, aucun texte du quiz coupé, bouton suivant toujours visible |
+| `specs/explore.mjs` | carte, recherche, liste, fiches, bouton Retour, clavier |
+| `specs/quiz.mjs` | partie complète, correction, chrono, réglages, confirmation avant de quitter, record |
+| `specs/phone.mjs` | carnet à tirer, recherche au-dessus du clavier, petits pays au doigt |
+| `harness.mjs` | l'outil : serveur, navigateur, gestes communs |
 
 ## Données
 
