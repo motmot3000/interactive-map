@@ -111,6 +111,18 @@ test('Explore: zoom buttons, whole map button, wheel, minimap', async (page) => 
   assert(await zoom(page) > 1.5, `zoom with the wheel: ${await zoom(page)}`);
 });
 
+test('Explore: the minimap moves the map', async (page) => {
+  await openMap(page, 'france', '#29'); // Finistère, far west
+  await settle(page);
+  await page.waitForTimeout(300);
+  const box = await page.locator('.minimap').boundingBox();
+  await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.35); // Alsace
+  await settle(page);
+  const { x, y } = await pointOf(page, '67');
+  assert(x > 0 && x < 1040 && y > 60 && y < 900, `Bas-Rhin at ${Math.round(x)}, ${Math.round(y)}`);
+  assertEqual(await cardTitle(page), 'Finistère', 'card, untouched by a click on the minimap');
+});
+
 test('Explore: a drag takes over from a map that is still moving', async (page) => {
   await openMap(page, 'europe');
   await page.click('.index__item[data-code="AT"]');

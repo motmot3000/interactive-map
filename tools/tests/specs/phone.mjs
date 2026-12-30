@@ -8,6 +8,17 @@ const KEYBOARD_HEIGHT = 330; // px covered by a phone keyboard
 const sheetTop = (page) => page.evaluate(() => Math.round(document.querySelector('.sheet').getBoundingClientRect().top));
 const sheetSize = (page) => page.evaluate(() => window.Atlas.app.sheet.size);
 
+/** Spreads two fingers around a point, from `from` to `to` pixels apart. */
+async function pinch(page, { x, y }, from, to) {
+  const client = await page.context().newCDPSession(page);
+  const fingers = (gap) => [{ x: x - gap / 2, y, id: 1 }, { x: x + gap / 2, y, id: 2 }];
+  await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(from) });
+  for (let i = 1; i <= 8; i += 1) {
+    await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(from + (to - from) * i / 8) });
+  }
+  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
 /** Pulls the handle of the sheet with one finger. */
 async function pullHandle(page, distance, { steps = 12, pause = 16 } = {}) {
   const client = await page.context().newCDPSession(page);
@@ -32,6 +43,19 @@ test('Phone: the card opens in the sheet at the bottom, with its four main facts
     .filter((el) => el.getBoundingClientRect().bottom < window.innerHeight).map((el) => el.textContent));
   assert(facts.length >= 4, `facts visible without scrolling: ${facts}`);
   assert(await sheetTop(page) > 300, 'the sheet covers the map');
+}, PHONE);
+
+test('Phone: two fingers zoom around their middle, and are not taken for a tap', async (page) => {
+  await openMap(page, 'europe');
+  const middle = await pointOf(page, 'FR');
+  const before = await page.evaluate(() => window.Atlas.app.map.k);
+  await pinch(page, middle, 60, 180);
+  await settle(page);
+  const after = await pointOf(page, 'FR');
+  const zoomed = await page.evaluate(() => window.Atlas.app.map.k);
+  assert(Math.abs(zoomed / before - 3) < 0.05, `zoom: x${(zoomed / before).toFixed(2)} instead of x3`);
+  assert(Math.hypot(after.x - middle.x, after.y - middle.y) < 3, 'the place between the fingers has moved');
+  assertEqual(await cardTitle(page), null, 'card');
 }, PHONE);
 
 test('Phone: the search moves above the keyboard', async (page) => {
