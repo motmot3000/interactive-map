@@ -9,6 +9,8 @@ colors:
   gold-deep: "#c8912b"
   gold-ink: "#7d5408"
   gold-soft: "#fbedc8"
+  gold-light: "#f8dc9b"
+  gold-pale: "#fbe9c0"
   cream: "#f7f2e8"
   paper: "#fffdf8"
   paper-2: "#f6efe0"
@@ -18,12 +20,13 @@ colors:
   ink-3: "#635c4c"
   line: "#e4dccb"
   line-strong: "#cdbd99"
+  line-control: "#94794a"
   sea: "#a9d4ea"
   sea-deep: "#7fb3d0"
   sea-ink: "#1d5584"
   context: "#e6d9bc"
   context-line: "#cdb88c"
-  context-ink: "#7a5a35"
+  context-ink: "#755631"
   mute: "#fffaee"
   mute-line: "#a98e60"
   tint-0: "#f3d27f"
@@ -34,8 +37,8 @@ colors:
   selection: "#ffd451"
   hit: "#2a9364"
   hit-ink: "#1c6e49"
-  hit-soft: "#d5f0e1"
   retry: "#e39a1c"
+  retry-ink: "#a86d0a"
   retry-soft: "#fdedc9"
   miss: "#d6453a"
   miss-ink: "#b3342a"
@@ -43,13 +46,13 @@ colors:
 typography:
   display:
     fontFamily: "IM Fell DW Pica, Times New Roman, serif"
-    fontSize: "clamp(2.6rem, 1.8rem + 2.6vw, 4.1rem)"
+    fontSize: "clamp(1.6rem, 1.2rem + 1vw, 2.1rem)"
     fontWeight: 400
     lineHeight: 1
     letterSpacing: "0"
   tagline:
     fontFamily: "IM Fell DW Pica, Times New Roman, serif"
-    fontSize: "clamp(1.1rem, 0.95rem + 0.5vw, 1.375rem)"
+    fontSize: "1.0625rem"
     fontStyle: italic
     fontWeight: 400
     lineHeight: 1.2
@@ -208,8 +211,9 @@ La palette de la v1 (bleu marine, doré, crème) étendue à un atlas d'école :
 
 ### Secondary
 - **Laiton doré** (`gold`) : liserés des bandeaux et des calques, filets d'ornement, cadres des planches, essais
-  restants, étoiles. En texte, toujours la version encre (`gold-ink`) pour le contraste ; fond doux `gold-soft`
-  pour les survols et le record.
+  restants, étoiles. En texte, pour l'anneau de focus et pour le contour des étoiles, toujours la version encre
+  (`gold-ink`) : elle se détache d'au moins 3:1 sur tous les fonds clairs. Sur le bleu marine, chiffres en `gold-light` ;
+  devise en `gold-pale` sur la carte ancienne. Fond doux `gold-soft` pour les survols et le record.
 
 ### Tertiary
 - **Atlas pastel** (`tint-0` à `tint-4`) : jaune, corail, vert tendre, lilas, rose. Une teinte par région en
@@ -222,7 +226,8 @@ La palette de la v1 (bleu marine, doré, crème) étendue à un atlas d'école :
 - **Sable** (`context`) : les pays hors jeu, traits `context-line`, noms en `context-ink`.
 - **Papier** (`cream` pour la page, `paper` pour les calques, `paper-2` et `paper-3` pour les cases et les pistes). Le
   fond de la page d'accueil et le papier du carnet des cartes sont la carte du monde pixelisée de la v1.
-- **Encres** (`ink`, `ink-2`, `ink-3`) et **filets** (`line`, `line-strong`).
+- **Encres** (`ink`, `ink-2`, `ink-3`) et **filets** (`line`, `line-strong` ; `line-control`, plus sombre, pour ce qui se
+  remplit ou s'allume : champ, interrupteur, étoile éteinte).
 
 ### Named Rules
 **La règle de la correction seule.** Vert, ambre et vermillon ne servent qu'à corriger ; aucun bouton ni décor ne les
@@ -245,9 +250,9 @@ sans-serif net pour tout ce qui se lit, se compte et se clique. Une seule graiss
 (`font-synthesis: none`).
 
 ### Hierarchy
-- **Display** (400, clamp 2,6 à 4,1 rem, interligne 1) : « Cartes interactives » en blanc sur la carte ancienne, suivi
-  du filet doré et de la devise en italique dorée (clamp 1,1 à 1,375 rem).
-- **Headline** (400, clamp 2 à 2,6 rem) : « Bienvenue à bord ! » (jusqu'à 3,4 rem), titres de section centrés sur le
+- **Display** (400, clamp 1,6 à 2,1 rem, interligne 1) : « Cartes interactives » en blanc sur la carte ancienne, suivi
+  de la devise en italique dorée (1,0625 rem).
+- **Headline** (400, clamp 2 à 2,6 rem) : « Bienvenue à bord ! » (jusqu'à 3,6 rem), titres de section centrés sur le
   filet doré, nom de la région dans la fiche, titre de la page de carnet.
 - **Title** (400, 1,5 rem) : titres des cartes du catalogue, des étapes, titre de la carte dans la bande (1,75 rem).
 - **Caps** (IM Fell English SC, 1,0625 rem, espacé 0,08 em) : têtes de colonnes du pied de page, pays voisins sur la
@@ -302,6 +307,14 @@ pied du carnet, qui ne défile jamais : on ne cherche pas le bouton suivant, sur
 **La règle du nom entier.** Un nom de région n'est jamais coupé, ni dans la liste, ni dans une question : il passe à la
 ligne.
 
+**La règle des grandes lettres.** Avec des lettres deux fois plus grandes (réglage du navigateur), rien n'est coupé et rien
+ne se chevauche : la page prend la disposition d'un écran plus petit. Les seuils cités ici en pixels valent pour des
+lettres de taille normale ; ils sont écrits en `em` ou en `rem` dans les feuilles de style. Une hauteur est un minimum
+(`min-height`), jamais une limite.
+
+**La règle des 44 px.** Tout ce qui se presse offre 44 px au doigt. Quand le dessin est plus petit (puces, onglets, liens
+des bandeaux, poignée du carnet), une zone invisible le complète ; le dessin ne grossit pas.
+
 ## Elevation & Depth
 
 Les calques papier flottent sur la carte et sur le papier avec une ombre chaude et douce ; les bandeaux et les commandes
@@ -333,7 +346,8 @@ déchiré du parchemin de la v1 ; les drapeaux sont collés comme des autocollan
 - **Shape:** coins de 12 px, 46 px de haut (52 px et coins de 14 px en grand).
 - **Primary:** encre bleu marine, texte blanc, léger reflet en haut ; se soulève d'un pixel au survol.
 - **Secondary:** papier, texte marine, filet sable ; au survol fond doré pâle et filet doré.
-- **Focus:** anneau papier puis doré (2 px + 3 px).
+- **Focus:** anneau papier puis encre dorée (2 px + 3 px) ; vrai contour en contraste élevé sous Windows. Un titre qui
+  reçoit le focus au clavier est souligné à l'encre dorée, sans anneau.
 
 ### Chips
 - **Style:** pilule papier, filet sable, texte marine ; au survol fond doré pâle.
@@ -350,7 +364,7 @@ déchiré du parchemin de la v1 ; les drapeaux sont collés comme des autocollan
 - **Internal Padding:** 18 px.
 
 ### Inputs / Fields
-- **Style:** recherche de 48 px, filet sable de 2 px, coins de 14 px, loupe marine ; posée sur la carte pixelisée dans
+- **Style:** recherche de 48 px, filet `line-control` de 2 px, coins de 14 px, loupe marine ; posée sur la carte pixelisée dans
   l'en-tête du carnet. Sous elle, une consigne d'une ligne (« Choisis un pays, ici ou sur la carte. »), remplacée par le
   nombre de résultats pendant une recherche.
 - **Focus:** filet marine et halo doré.
@@ -359,7 +373,8 @@ déchiré du parchemin de la v1 ; les drapeaux sont collés comme des autocollan
 - **Accueil:** rose des vents de Bowen, nom gravé et devise à gauche dans la bande courte, liens blancs à droite
   (masqués sous 760 px) ; le pied de page reprend les liens des cartes et des sections sur une rangée.
 - **Cartes:** bouton rond « accueil » papier à liseré doré, titre gravé, onglet Explorer/Quiz en pilule papier,
-  son et plein écran en boutons ronds. Sous 900 px, le libellé du bouton accueil et le compte disparaissent.
+  son et plein écran en boutons ronds. Sous 900 px, le libellé du bouton accueil et le compte disparaissent ; sous
+  344 px, l'onglet passe sur une seconde rangée.
 
 ### Bandeau de quiz (signature)
 Calque papier à liseré doré centré en haut : compteur marine (« 3/10 » en Manrope), question sur une ligne
@@ -373,7 +388,9 @@ en toutes lettres et croix « Arrêter la partie ». La largeur minimale de la q
 - **Rappel :** la réponse redit ce qui était demandé (« Pologne, capitale Varsovie », ou le drapeau).
 - **Quitter :** « Arrêter la partie ? » dans le même bandeau, « Continuer » en premier ; jamais de modale.
 
-Sous 560 px, deux rangs.
+Le temps et le score restent en vue sur tous les écrans : sous 900 px, le temps passe sous le compteur ; sous 560 px, le
+bandeau a deux rangs, et les essais et le score tiennent sur deux courtes lignes. Sous 352 px seulement, le score attend la
+bonne réponse pour s'afficher.
 
 ### Bilan (signature)
 Dans le carnet, à la place de la fiche : la rose des vents de Bowen en sceau cerclé d'or, trois étoiles qui s'allument
