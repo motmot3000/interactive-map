@@ -86,6 +86,9 @@ async function graticule(proj, frame, interval, tolerance) {
 const ms = (commands, inputs) => mapshaper.applyCommands(commands, inputs);
 const toText = (value) => (typeof value === 'string' ? value : Buffer.from(value).toString('utf8'));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+// mapshaper escapes the names too ("Mer d&apos;Irlande"): they are read back as plain text, or they would be escaped twice.
+const ENTITIES = { apos: "'", quot: '"', lt: '<', gt: '>', amp: '&' };
+const unesc = (s) => s.replace(/&(apos|quot|lt|gt|amp);/g, (_, entity) => ENTITIES[entity]);
 const round = (n) => Math.round(Number(n) * 10) / 10;
 const list = (codes) => JSON.stringify(codes).replace(/"/g, "'");
 
@@ -217,13 +220,36 @@ function parseSvg(svg) {
     let el;
     while ((el = elRe.exec(g[2]))) {
       const attrs = {};
-      el[2].replace(/([\w-]+)="([^"]*)"/g, (_, k, v) => { attrs[k] = v; return ''; });
+      el[2].replace(/([\w-]+)="([^"]*)"/g, (_, k, v) => { attrs[k] = unesc(v); return ''; });
       items.push({ tag: el[1], ...attrs });
     }
     layers[g[1]] = items;
   }
   return { width: viewBox[2], height: viewBox[3], layers };
 }
+
+// Neighbours outside the map, for France and Switzerland. They cannot be computed like those of Europe: the outlines of
+// the departments and of the cantons come from other sources than the countries, and share no point with them.
+const BORDERS = {
+  france: {
+    Allemagne: ['57', '67', '68'],
+    Andorre: ['09', '66'],
+    Belgique: ['02', '08', '54', '55', '59'],
+    Espagne: ['09', '31', '64', '65', '66'],
+    Italie: ['04', '05', '06', '73', '74'],
+    Luxembourg: ['54', '57'],
+    Monaco: ['06'],
+    Suisse: ['01', '25', '39', '68', '74', '90'],
+  },
+  suisse: {
+    Allemagne: ['AG', 'BL', 'BS', 'SH', 'TG', 'ZH'],
+    Autriche: ['GR', 'SG'],
+    France: ['BL', 'BS', 'GE', 'JU', 'NE', 'SO', 'VD', 'VS'],
+    Italie: ['GR', 'TI', 'VS'],
+    Liechtenstein: ['GR', 'SG'],
+  },
+};
+const bordering = (id, code) => Object.keys(BORDERS[id] || {}).filter((country) => BORDERS[id][country].includes(code));
 
 // Neighbours: two shapes that share at least two points, once simplified. One shared point is only a corner.
 function computeNeighbors(...collections) {
@@ -334,7 +360,8 @@ function renderMap(id, parsed, { seaClass = 'map-sea', underlayClass = 'land-und
   for (const p of layers.regions) {
     const [lx, ly] = labels[p.id] || [];
     const near = (neighbors[p.id] || []).filter(isPlayable).sort();
-    const nearCtx = (neighbors[p.id] || []).filter((c) => !isPlayable(c)).map((c) => names[c]).filter(Boolean).sort((a, b) => a.localeCompare(b, 'fr'));
+    const nearCtx = (neighbors[p.id] || []).filter((c) => !isPlayable(c)).map((c) => names[c]).filter(Boolean)
+      .concat(bordering(id, p.id)).sort((a, b) => a.localeCompare(b, 'fr'));
     lines.push(`<path class="region" id="r-${p.id}" data-code="${p.id}" data-tint="${tint[p.id]}"`
       + (lx !== undefined ? ` data-lx="${lx}" data-ly="${ly}"` : '')
       + (near.length ? ` data-neighbors="${near.join(' ')}"` : '')

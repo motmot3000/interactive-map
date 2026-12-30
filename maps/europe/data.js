@@ -14,7 +14,7 @@ window.ATLAS_MAP = {
   sort: 'name',
   maxZoom: 24,
   small: ['AD', 'LI', 'LU', 'MC', 'MT', 'SM', 'VA'],
-  smallLabel: 'Inclure les micro-États',
+  smallLabel: 'Inclure les plus petits pays',
   flags: 'drapeaux/',
   questions: [
     { id: 'pays', label: 'Pays', lead: 'Trouve', prompt: 'name' },
