@@ -35,25 +35,58 @@
   /* ------------------------------------------------------------------ Address bar and Back button
    * The list, a card and the quiz are three steps: Back undoes the last one instead of leaving the map, which is what
    * one expects on a phone. Going from card to card stays on the same step, so Back returns to the list at once.
-   * `depth` counts the steps added by this page; at 0 there is nothing of ours to go back to. */
+   * `depth` counts the steps added by this page; at 0 there is nothing of ours to go back to.
+   *
+   * The browser takes a few milliseconds to move in its history. What is asked meanwhile waits in `next`, or it would be
+   * written at the wrong step. */
   const address = {
+    moving: false,
+    next: null,
+    timer: 0,
+
     get depth() { return global.history.state?.depth || 0; },
 
-    write(method, hash, depth) {
+    /** Adds a step: Back will undo it. */
+    push(hash) { this.write('pushState', 1, hash); },
+
+    /** Changes the place without adding a step. */
+    replace(hash) { this.write('replaceState', 0, hash); },
+
+    write(method, step, hash) {
+      if (this.moving) {
+        this.next = () => this.write(method, step, hash);
+        return;
+      }
       const { pathname, search } = global.location;
       try {
-        global.history[method]({ depth }, '', pathname + search + (hash && `#${hash}`));
+        global.history[method]({ depth: this.depth + step }, '', pathname + search + (hash && `#${hash}`));
       } catch { /* some browsers refuse this on file:// pages; the app works without it */ }
     },
 
-    push(hash) { this.write('pushState', hash, this.depth + 1); },
-
-    replace(hash) { this.write('replaceState', hash, this.depth); },
-
     /** Undoes the last step; `hash` is the place to show when the page was opened directly on this step. */
     leave(hash = '') {
-      if (this.depth) global.history.back();
+      if (this.moving) this.next = () => this.leave(hash);
+      else if (this.depth) this.move(-1);
       else this.replace(hash);
+    },
+
+    /** Moves in the history, then runs `next`. The timer is for a move that leads nowhere, which sends no event. */
+    move(steps, next = null) {
+      this.moving = true;
+      this.next = next;
+      this.timer = setTimeout(() => this.arrive(), 500);
+      global.history.go(steps);
+    },
+
+    /** To call when the browser has moved. Returns true if we had asked for it: the screen is then up to date. */
+    arrive() {
+      if (!this.moving) return false;
+      const { next } = this;
+      clearTimeout(this.timer);
+      this.moving = false;
+      this.next = null;
+      if (next) next();
+      return true;
     },
   };
 
@@ -132,10 +165,10 @@
   }
 
   global.addEventListener('popstate', () => {
+    if (address.arrive()) return;
     if (quiz.isPlaying && currentHash() !== 'quiz') {
-      // Back pressed during a game: return to its step, and leave only once the player has confirmed.
-      global.history.forward();
-      quiz.confirmLeave(leaveQuiz);
+      // Back pressed during a game: return to its step, then ask before leaving it.
+      address.move(1, () => quiz.confirmLeave(leaveQuiz));
       return;
     }
     followAddress();

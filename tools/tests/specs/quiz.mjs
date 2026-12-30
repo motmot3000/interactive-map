@@ -191,6 +191,28 @@ test('Quiz: every way out asks before losing a game', async (page) => {
   assert(await page.isVisible('.index__list'), 'the list is not shown');
 });
 
+test('Quiz: Back then "Arrêter" at once, before the browser has moved', async (page) => {
+  await openMap(page, 'europe');
+  await startQuiz(page, { queue: ['FR', 'IT', 'ES'] });
+  await answerRight(page);
+  await page.evaluate(() => {
+    // The confirmation is accepted in the very instant it appears.
+    new MutationObserver((changes, observer) => {
+      const button = document.querySelector('[data-act="leave"]');
+      if (!button) return;
+      observer.disconnect();
+      button.click();
+      window.Atlas.app.explore.open('DE', { from: 'map' }); // and a country is chosen at once
+    }).observe(document.querySelector('.hud'), { childList: true });
+    window.history.back();
+  });
+  await page.waitForFunction(() => window.location.hash === '#DE');
+  await page.waitForTimeout(300);
+  assertEqual([await cardTitle(page), await page.evaluate(() => document.body.dataset.mode)], ['Allemagne', 'explore'], 'screen');
+  await page.goBack();
+  assertEqual(await cardTitle(page), null, 'card after one more Back');
+});
+
 test('Quiz: leaving before the first answer asks nothing', async (page) => {
   await openMap(page, 'europe');
   await startQuiz(page);

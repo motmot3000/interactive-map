@@ -38,10 +38,16 @@ test('Explore: a region opens its card, and a neighbour opens the next one', asy
 test('Explore: a short slip of the hand is still a click, a real drag is not', async (page) => {
   await openMap(page, 'europe');
   const { x, y } = await pointOf(page, 'FR');
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 7, y + 4, { steps: 3 });
-  await page.mouse.up();
+  // Sent from inside the page: the slip must be quick, however busy the machine is.
+  await page.evaluate(({ x: clientX, y: clientY }) => {
+    const shape = document.elementFromPoint(clientX, clientY);
+    const send = (type, slip) => shape.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, clientX: clientX + slip, clientY: clientY + slip / 2,
+    }));
+    send('pointerdown', 0);
+    [3, 6, 8].forEach((slip) => send('pointermove', slip));
+    send('pointerup', 8);
+  }, { x, y });
   assertEqual(await cardTitle(page), 'France', 'card after a shaky press');
   await page.keyboard.press('Escape');
   await page.mouse.move(x, y);

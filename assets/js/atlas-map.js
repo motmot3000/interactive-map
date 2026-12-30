@@ -659,7 +659,16 @@
       const [rest] = this.pointers.entries();
       if (!rest) return;
       const [id, point] = rest;
-      this.drag = { id, type: 'touch', start: point, time: 0, moved: true, grip: point, from: this.view, samples: [] };
+      this.drag = {
+        id,
+        type: 'touch',
+        start: point,
+        time: -Infinity, // too long ago to be taken for a tap
+        moved: true,
+        grip: point,
+        from: this.view,
+        samples: [],
+      };
     }
 
     _onCancel(event) {
