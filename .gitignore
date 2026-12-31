@@ -1,6 +1,10 @@
-.impeccable/
-.DS_Store
-.playwright-mcp/
+# Installed by npm
 node_modules/
-tools/*/node_modules/
+
+# Source data of the maps, downloaded by tools/cartes/sources.mjs
 tools/cartes/.sources/
+
+# Local files
+.DS_Store
+.impeccable/
+.playwright-mcp/
