@@ -4,6 +4,7 @@
  *
  * Population: FSO, STATPOP, on 2025-12-31 (final results of 2026-08-20).
  * Area: FSO, land use statistics (2026 regions). Collected on 2026-11-24.
+ * Flags: Wikimedia Commons, public domain (see drapeaux/SOURCES.md).
  */
 window.ATLAS_MAP = {
   id: 'suisse', // part of the records saved by the pupils: do not change it
@@ -39,7 +40,7 @@ window.ATLAS_MAP = {
       area: 243,
       languages: 'Allemand',
       joined: 1513,
-      flag: 'ar.webp',
+      flag: 'ar.svg',
       square: true,
       note: "1513 : entrée d'Appenzell, divisé en 1597 en Rhodes-Extérieures et Rhodes-Intérieures. La Constitution cantonale ne fixe pas de chef-lieu : Herisau est le siège du gouvernement et du parlement, Trogen celui du Tribunal supérieur.",
     },
@@ -51,7 +52,7 @@ window.ATLAS_MAP = {
       area: 172,
       languages: 'Allemand',
       joined: 1513,
-      flag: 'ai.webp',
+      flag: 'ai.svg',
       square: true,
       note: "1513 : entrée d'Appenzell, divisé en 1597 en Rhodes-Extérieures et Rhodes-Intérieures.",
     },
@@ -63,7 +64,7 @@ window.ATLAS_MAP = {
       area: 1404,
       languages: 'Allemand',
       joined: 1803,
-      flag: 'ag.webp',
+      flag: 'ag.svg',
       square: true,
     },
     BL: {
@@ -74,7 +75,7 @@ window.ATLAS_MAP = {
       area: 518,
       languages: 'Allemand',
       joined: 1501,
-      flag: 'bl.webp',
+      flag: 'bl.svg',
       square: true,
       note: '1501 : entrée de Bâle ; le canton a été divisé en Bâle-Ville et Bâle-Campagne en 1833.',
     },
@@ -86,7 +87,7 @@ window.ATLAS_MAP = {
       area: 37,
       languages: 'Allemand',
       joined: 1501,
-      flag: 'bs.webp',
+      flag: 'bs.svg',
       square: true,
       note: '1501 : entrée de Bâle ; le canton a été divisé en Bâle-Ville et Bâle-Campagne en 1833.',
     },
@@ -98,7 +99,7 @@ window.ATLAS_MAP = {
       area: 5939,
       languages: 'Allemand, français',
       joined: 1353,
-      flag: 'be.webp',
+      flag: 'be.svg',
       square: true,
       note: 'Depuis le 1er janvier 2026, Moutier fait partie du Jura : population au 31.12.2025 et superficie données dans les limites de 2026, Moutier exclue. Chiffres OFS dans les limites de 2025 : 1 076 127 hab. et 5 958 km².',
     },
@@ -110,7 +111,7 @@ window.ATLAS_MAP = {
       area: 1672,
       languages: 'Français, allemand',
       joined: 1481,
-      flag: 'fr.webp',
+      flag: 'fr.svg',
       square: true,
     },
     GE: {
@@ -121,7 +122,7 @@ window.ATLAS_MAP = {
       area: 282,
       languages: 'Français',
       joined: 1815,
-      flag: 'ge.webp',
+      flag: 'ge.svg',
       square: true,
     },
     GL: {
@@ -132,7 +133,7 @@ window.ATLAS_MAP = {
       area: 685,
       languages: 'Allemand',
       joined: 1352,
-      flag: 'gl.webp',
+      flag: 'gl.svg',
       square: true,
     },
     GR: {
@@ -143,7 +144,7 @@ window.ATLAS_MAP = {
       area: 7105,
       languages: 'Allemand, romanche, italien',
       joined: 1803,
-      flag: 'gr.webp',
+      flag: 'gr.svg',
       square: true,
     },
     JU: {
@@ -154,7 +155,7 @@ window.ATLAS_MAP = {
       area: 858,
       languages: 'Français',
       joined: 1979,
-      flag: 'ju.webp',
+      flag: 'ju.svg',
       square: true,
       note: "Canton créé le 1er janvier 1979 (séparé du canton de Berne). Moutier l'a rejoint le 1er janvier 2026 : population au 31.12.2025 et superficie données dans les limites de 2026, Moutier comprise (7 053 hab.). Chiffres OFS dans les limites de 2025 : 75 178 hab. et 839 km².",
     },
@@ -166,7 +167,7 @@ window.ATLAS_MAP = {
       area: 1493,
       languages: 'Allemand',
       joined: 1332,
-      flag: 'lu.webp',
+      flag: 'lu.svg',
       square: true,
     },
     NE: {
@@ -177,7 +178,7 @@ window.ATLAS_MAP = {
       area: 802,
       languages: 'Français',
       joined: 1815,
-      flag: 'ne.webp',
+      flag: 'ne.svg',
       square: true,
       note: "Canton suisse depuis 1815, mais principauté du roi de Prusse jusqu'à la révolution de 1848 (renonciation de la Prusse en 1857).",
     },
@@ -189,7 +190,7 @@ window.ATLAS_MAP = {
       area: 276,
       languages: 'Allemand',
       joined: 1291,
-      flag: 'nw.webp',
+      flag: 'nw.svg',
       square: true,
       note: "Canton fondateur : entré en 1291 avec Obwald sous le nom d'Unterwald.",
     },
@@ -201,7 +202,7 @@ window.ATLAS_MAP = {
       area: 491,
       languages: 'Allemand',
       joined: 1291,
-      flag: 'ow.webp',
+      flag: 'ow.svg',
       square: true,
       note: "Canton fondateur : entré en 1291 avec Nidwald sous le nom d'Unterwald.",
     },
@@ -213,7 +214,7 @@ window.ATLAS_MAP = {
       area: 2028,
       languages: 'Allemand',
       joined: 1803,
-      flag: 'sg.webp',
+      flag: 'sg.svg',
       square: true,
     },
     SH: {
@@ -224,7 +225,7 @@ window.ATLAS_MAP = {
       area: 298,
       languages: 'Allemand',
       joined: 1501,
-      flag: 'sh.webp',
+      flag: 'sh.svg',
       square: true,
     },
     SZ: {
@@ -235,7 +236,7 @@ window.ATLAS_MAP = {
       area: 908,
       languages: 'Allemand',
       joined: 1291,
-      flag: 'sz.webp',
+      flag: 'sz.svg',
       square: true,
       note: 'Canton fondateur (pacte de 1291). La Constitution fédérale écrit « Schwyz » ; « Schwytz » est la forme française traditionnelle.',
     },
@@ -247,7 +248,7 @@ window.ATLAS_MAP = {
       area: 790,
       languages: 'Allemand',
       joined: 1481,
-      flag: 'so.webp',
+      flag: 'so.svg',
       square: true,
     },
     TI: {
@@ -258,7 +259,7 @@ window.ATLAS_MAP = {
       area: 2812,
       languages: 'Italien',
       joined: 1803,
-      flag: 'ti.webp',
+      flag: 'ti.svg',
       square: true,
     },
     TG: {
@@ -269,7 +270,7 @@ window.ATLAS_MAP = {
       area: 994,
       languages: 'Allemand',
       joined: 1803,
-      flag: 'tg.webp',
+      flag: 'tg.svg',
       square: true,
     },
     UR: {
@@ -280,7 +281,7 @@ window.ATLAS_MAP = {
       area: 1076,
       languages: 'Allemand',
       joined: 1291,
-      flag: 'ur.webp',
+      flag: 'ur.svg',
       square: true,
       note: 'Canton fondateur (pacte de 1291).',
     },
@@ -292,7 +293,7 @@ window.ATLAS_MAP = {
       area: 5225,
       languages: 'Français, allemand',
       joined: 1815,
-      flag: 'vs.webp',
+      flag: 'vs.svg',
       square: true,
     },
     VD: {
@@ -303,7 +304,7 @@ window.ATLAS_MAP = {
       area: 3212,
       languages: 'Français',
       joined: 1803,
-      flag: 'vd.webp',
+      flag: 'vd.svg',
       square: true,
     },
     ZG: {
@@ -314,7 +315,7 @@ window.ATLAS_MAP = {
       area: 239,
       languages: 'Allemand',
       joined: 1352,
-      flag: 'zg.webp',
+      flag: 'zg.svg',
       square: true,
     },
     ZH: {
@@ -325,7 +326,7 @@ window.ATLAS_MAP = {
       area: 1729,
       languages: 'Allemand',
       joined: 1351,
-      flag: 'zh.webp',
+      flag: 'zh.svg',
       square: true,
     },
   },

@@ -74,8 +74,8 @@ npm test -- quiz      # seulement les tests dont le nom contient « quiz »
 ## Avant une mise en ligne
 
 Les navigateurs gardent les scripts et les styles plusieurs jours. Dès qu'un script, un style ou un `data.js` a changé,
-changer le numéro de version dans toutes les pages :
+changer le numéro de version dans toutes les pages (ici `X.Y`) :
 
 ```sh
-sed -i 's/?v=[0-9.]*/?v=2.4/' index.html maps/*/index.html
+sed -i 's/?v=[0-9.]*/?v=X.Y/' index.html maps/*/index.html
 ```

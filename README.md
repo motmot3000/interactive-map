@@ -53,10 +53,11 @@ Ce qui vient d'ailleurs garde ses propres conditions :
 
 - **Polices** : IM Fell (Igino Marini) et Manrope, licence SIL Open Font.
 - **Drapeaux des pays** : [flag-icons](https://github.com/lipis/flag-icons), licence MIT.
+- **Drapeaux des cantons** : domaine public, par [Wikimedia Commons](maps/suisse/drapeaux/SOURCES.md).
 - **Gravures** : Bowen, Münster et Ortelius, domaine public, par Wikimedia Commons.
 - **Fonds de carte** : Natural Earth (domaine public), IGN (Licence Ouverte), OFS et swisstopo.
 - **Chiffres** : Banque mondiale, Eurostat, OFS, Insee.
-- **Armoiries des cantons et logo du Cagibi** : hors licence MIT.
+- **Logo du Cagibi** : hors licence MIT.
 
 Conçu par [Thomas Wünsche](https://www.thomaswunsche.com), développé avec l'aide d'outils d'IA et propulsé par
 [Le Cagibi](https://www.lecagibi.ch).
