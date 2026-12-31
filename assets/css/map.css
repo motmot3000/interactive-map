@@ -1,11 +1,9 @@
 /*
- * Cartes interactives — map page: top bar, map, and what is written on it.
- *
- *   map.css    this file: layout, top bar, drawing, names, markers, pins, zoom buttons, scale bar, minimap
- *   sheet.css  the notebook on the right (at the bottom on phones): list, cards, quiz settings, report
- *   quiz.css   the bar shown at the top of the map during a game
+ * Cartes interactives — the map and what is written on it: drawing, names, markers, pins, tooltip, zoom buttons, scale
+ * bar, minimap. The scripts are in assets/js/map/.
  */
 
+/* ---------------------------------------------------------------- Page: the top bar, then the map, which fills the rest */
 html,
 body.app {
   height: 100%;
@@ -20,123 +18,6 @@ body.app {
   overscroll-behavior: none;
 }
 
-/* ---------------------------------------------------------------- Top bar: a strip of the old map
-   What it contains depends on its own width, counted in rem (@container): the bar also folds when the reader has asked
-   for larger letters. Its two sides share the room that is left, which keeps the tabs in the middle. */
-.topbar {
-  container: topbar / inline-size;
-  position: relative;
-  z-index: 30;
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  min-height: 62px;
-  padding: 4px max(14px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left));
-  border-bottom: 2px solid var(--gold);
-  background-image:
-    radial-gradient(135% 120% at 50% 40%, rgba(15, 23, 42, 0.2) 0%, rgba(15, 23, 42, 0.5) 55%, rgba(15, 23, 42, 0.68) 85%),
-    url("../img/carte-ancienne-720.webp");
-  box-shadow: 0 4px 14px rgba(11, 42, 90, 0.28);
-}
-
-.topbar__start {
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  gap: 10px;
-}
-
-.topbar__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px 0 4px;
-  border-radius: var(--r-pill);
-  color: #fff;
-  font-weight: 700;
-  text-decoration: none;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-  white-space: nowrap;
-  transition: background-color var(--t-fast) var(--ease);
-}
-
-.topbar__back .icon {
-  width: 36px;
-  height: 36px;
-  padding: 8px;
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--navy);
-  box-shadow: 0 0 0 2px var(--gold), 0 2px 6px rgba(0, 0, 0, 0.35);
-  transition: transform var(--t-med) var(--ease-bounce);
-}
-
-.topbar__back:hover {
-  background: rgba(255, 253, 248, 0.14);
-}
-
-.topbar__back:hover .icon {
-  transform: scale(1.08);
-}
-
-.topbar__title {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding-left: 14px;
-  border-left: 1px solid rgba(255, 255, 255, 0.28);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-}
-
-.topbar__title h1 {
-  color: #fff;
-  font-size: 1.75rem;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.topbar__count {
-  padding: 3px 10px;
-  border-radius: var(--r-pill);
-  background: rgba(255, 253, 248, 0.16);
-  color: var(--gold-light);
-  font-size: var(--text-s);
-  font-weight: 700;
-  white-space: nowrap;
-  text-shadow: none;
-}
-
-.topbar > .segmented {
-  flex: none;
-  background: rgba(255, 253, 248, 0.94);
-  box-shadow: 0 0 0 2px var(--gold), 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-.topbar__end {
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.topbar__end .icon-btn {
-  background: rgba(255, 253, 248, 0.94);
-  box-shadow: 0 0 0 2px var(--gold), 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-.topbar__end .icon-btn:hover {
-  background: var(--gold-soft);
-}
-
-.topbar__end .icon-btn[aria-pressed="true"] {
-  background: var(--navy);
-}
-
-/* ---------------------------------------------------------------- Stage: the map fills everything under the top bar */
 .stage {
   container: stage / inline-size; /* for the quiz bar, see quiz.css */
   position: relative;
@@ -371,7 +252,7 @@ pattern[id^="dots"] .pattern-ink {
 }
 
 /* ---------------------------------------------------------------- Names
-   Sizes go through --label-scale, larger in fullscreen; atlas-map.js measures the texts with these very styles. */
+   Sizes go through --label-scale, larger in fullscreen; labels.js measures the texts with these very styles. */
 .map-labels {
   --label-scale: 1;
   position: absolute;
@@ -455,7 +336,7 @@ pattern[id^="dots"] .pattern-ink {
 }
 
 /* ---------------------------------------------------------------- Round markers of the very small states
-   The pressable area is wider than the dot; atlas-map.js decides what a press beside the dot means. */
+   The pressable area is wider than the dot; gestures.js decides what a press beside the dot means. */
 .map-marker {
   position: absolute;
   left: 0;
@@ -634,7 +515,7 @@ pattern[id^="dots"] .pattern-ink {
 }
 
 /* ---------------------------------------------------------------- Zoom buttons, scale bar, minimap
-   The buttons and the scale bar are moved aside by the notebook with a transform (atlas-sheet.js, atlas-map.js). */
+   The notebook moves the buttons and the scale bar aside with a transform (sheet.js, overview.js). */
 .map-controls {
   position: absolute;
   right: 16px;
@@ -779,82 +660,7 @@ pattern[id^="dots"] .pattern-ink {
   }
 }
 
-@container topbar (max-width: 56.25rem) {
-  .topbar__back {
-    padding: 0 4px;
-  }
-
-  /* The label stays available to screen readers */
-  .topbar__back span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
-
-  .topbar__title {
-    padding-left: 4px;
-    border-left: 0;
-  }
-
-  .topbar__title h1 {
-    font-size: 1.55rem;
-  }
-
-  .topbar__count {
-    display: none;
-  }
-
-  .topbar__start,
-  .topbar__end {
-    flex: 0 1 auto;
-  }
-
-  .topbar > .segmented {
-    margin: 0 auto;
-    padding: 3px;
-  }
-
-  .topbar > .segmented button {
-    min-height: 38px;
-    padding: 0 12px;
-  }
-}
-
-@container topbar (max-width: 35rem) {
-  .topbar__title h1 {
-    font-size: 1.4rem;
-  }
-}
-
-/* No room for everything on one row: the tabs take the second one */
-@container topbar (max-width: 21.5rem) {
-  .topbar__end {
-    margin-left: auto;
-  }
-
-  .topbar > .segmented {
-    order: 1;
-    flex: 1 1 100%;
-    margin: 0;
-  }
-
-  .topbar > .segmented button {
-    flex: 1 1 0;
-  }
-}
-
 @media (max-width: 900px) {
-  .topbar {
-    min-height: 58px;
-    padding: 3px max(8px, env(safe-area-inset-right)) 3px max(8px, env(safe-area-inset-left));
-  }
-
-  .tool-fullscreen {
-    display: none;
-  }
-
   .map-controls {
     right: 8px;
   }
@@ -867,7 +673,7 @@ pattern[id^="dots"] .pattern-ink {
   }
 }
 
-/* Notebook at the bottom: same query as NARROW in atlas-sheet.js */
+/* Notebook at the bottom: same query as NARROW in assets/js/core/sheet.js */
 @media (max-width: 900px) and (orientation: portrait), (max-width: 600px) {
   .minimap {
     width: 132px;

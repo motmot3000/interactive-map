@@ -41,7 +41,7 @@ test('Home: the best quiz of a map shows its stars', async (page) => {
   assert(!(await page.isVisible('[data-record="france"]')), 'the record of another map is shown');
 });
 
-// Browsers keep scripts for days: a page must never run with those of an older version (see README.md).
+// Browsers keep scripts for days: a page must never run with those of an older version (see .github/CONTRIBUTING.md).
 test('Pages: every script and stylesheet carries the same version number', async (page) => {
   const versions = new Set();
   for (const path of ['index.html', ...MAPS.map(([map]) => `maps/${map}/index.html`)]) {

@@ -4,7 +4,10 @@ import {
 } from '../harness.mjs';
 
 const results = (page) => page.locator('.index__item .index__name').allTextContents();
-const zoom = (page) => page.evaluate(() => window.Atlas.app.map.k / window.Atlas.app.map.k0);
+const zoom = (page) => page.evaluate(() => {
+  const { camera } = window.Atlas.app.map;
+  return camera.scale / camera.homeScale;
+});
 const highlighted = (page) => page.evaluate(() => [...document.querySelectorAll('.region.is-hover')].map((el) => el.dataset.code));
 const tooltip = (page) => page.evaluate(() => {
   const el = document.querySelector('.map-tooltip');
@@ -150,15 +153,19 @@ test('Explore: the wheel over the minimap zooms in the middle of the view', asyn
   await settle(page);
   await page.waitForTimeout(300);
   const middle = () => page.evaluate(() => {
-    const { map } = window.Atlas.app;
-    const { cx, cy } = map.freeArea();
-    return [Math.round((cx - map.x) / map.k), Math.round((cy - map.y) / map.k)];
+    const { camera } = window.Atlas.app.map;
+    const { cx, cy } = camera.freeArea();
+    const { x, y } = camera.toDrawing(cx, cy);
+    return [Math.round(x), Math.round(y)];
   });
   const before = { zoom: await zoom(page), middle: await middle() };
   const box = await page.locator('.minimap').boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.wheel(0, -240);
-  await page.waitForFunction((k) => window.Atlas.app.map.k / window.Atlas.app.map.k0 > k * 1.2, before.zoom);
+  await page.waitForFunction((zoomBefore) => {
+    const { camera } = window.Atlas.app.map;
+    return camera.scale / camera.homeScale > zoomBefore * 1.2;
+  }, before.zoom);
   await settle(page);
   assertEqual(await middle(), before.middle, 'place in the middle');
 });
@@ -174,9 +181,9 @@ test('Explore: the map lets go of a button released in another window', async (p
     }));
     send('pointerdown', 0, 1);
     send('pointermove', 30, 1);
-    const before = map.x;
+    const before = map.camera.x;
     send('pointermove', 130, 0);
-    return map.x - before;
+    return map.camera.x - before;
   });
   assertEqual(moved, 0, 'movement without a button pressed');
 });
@@ -187,11 +194,11 @@ test('Explore: a drag takes over from a map that is still moving', async (page) 
   await page.mouse.move(400, 400);
   await page.mouse.down();
   await page.mouse.move(440, 400, { steps: 4 });
-  const before = await page.evaluate(() => window.Atlas.app.map.view);
+  const before = await page.evaluate(() => window.Atlas.app.map.camera.view);
   await page.mouse.move(540, 400, { steps: 4 });
-  const after = await page.evaluate(() => window.Atlas.app.map.view);
+  const after = await page.evaluate(() => window.Atlas.app.map.camera.view);
   await page.mouse.up();
-  assert(Math.abs(after.x - before.x - 100) < 2 && after.k === before.k, `moved by ${after.x - before.x} px instead of 100`);
+  assert(Math.abs(after.x - before.x - 100) < 2 && after.scale === before.scale, `moved by ${after.x - before.x} px instead of 100`);
 });
 
 /* ---------------------------------------------------------------- Search and list */
@@ -364,7 +371,7 @@ test('Keyboard: region by region on the map, then into the list and back', async
   await openMap(page, 'europe');
   await page.focus('.map-view');
   await page.keyboard.press('Enter');
-  const focus = () => page.evaluate(() => window.Atlas.app.map.focusCode);
+  const focus = () => page.evaluate(() => window.Atlas.app.map.keyboard.focusCode);
   const first = await focus();
   assert(first, 'no region has the focus');
   await page.keyboard.press('ArrowRight');

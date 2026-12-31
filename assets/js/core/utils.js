@@ -1,11 +1,15 @@
 /*
- * Cartes interactives — helpers shared by the home page and the maps.
+ * Cartes interactives — small helpers shared by the home page and the maps.
  *
  * How the scripts fit together: there is no build step, and the site must also work when index.html is opened straight
  * from disk, where browsers refuse ES modules. Every file is therefore a classic script that adds to one global,
- * `Atlas`, and the order of the <script> tags is the order of the dependencies:
+ * `Atlas`, and the pages load them in the order of their dependencies:
  *
- *   icons -> utils -> sound -> map (engine) -> sheet (panel) -> explore, quiz (modes) -> app (wiring)
+ *   core/      what the rest uses: icons, helpers, sounds, and the notebook panel (sheet.js)
+ *   map/       the map: camera, names, gestures, keyboard... It knows nothing about cards or quizzes
+ *   explore/   "Explorer" mode: search, list of regions, cards
+ *   quiz/      "Quiz" mode: settings, game, report
+ *   app/       the page: address bar, toolbar, and app.js, which puts everything together
  */
 (function (global) {
   'use strict';
@@ -15,6 +19,12 @@
   /* ------------------------------------------------------------------ Page */
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
+
+  function createElement(tag, className) {
+    const element = document.createElement(tag);
+    element.className = className;
+    return element;
+  }
 
   const prefersReducedMotion = () => global.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -26,6 +36,12 @@
       { duration: 320, easing: 'ease-out' },
     );
   }
+
+  /* ------------------------------------------------------------------ Geometry */
+  const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+
+  /** Whether two boxes { x, y, w, h } touch. */
+  const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
   /* ------------------------------------------------------------------ Text */
   const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -145,7 +161,7 @@
   };
 
   Atlas.utils = {
-    $, $$, prefersReducedMotion, nudge, escapeHtml, fold, plural, buttonHtml, format, store, shuffle, isRecord, starsFor,
-    starRow,
+    $, $$, createElement, prefersReducedMotion, nudge, clamp, overlaps, escapeHtml, fold, plural, buttonHtml, format,
+    store, shuffle, isRecord, starsFor, starRow,
   };
 })(window);

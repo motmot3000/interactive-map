@@ -427,5 +427,5 @@ carte d'Ortelius) en timbres
   une rangée et une ligne de mentions.
 - **Don't** imiter une matière en CSS (ruban adhésif, relief, tampon) : les matières sont des images réelles.
 - **Don't** utiliser le vert, l'ambre ou le vermillon ailleurs que dans la correction.
-- **Don't** mettre d'émoji ni de pictogramme de police : les icônes sont les SVG de `assets/js/icons.js`, les images
-  sont des gravures réelles ou les images de la v1.
+- **Don't** mettre d'émoji ni de pictogramme de police : les icônes sont les SVG de `assets/js/core/icons.js`, les
+  images sont des gravures réelles ou les images de la v1.

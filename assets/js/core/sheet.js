@@ -211,7 +211,7 @@
       const release = () => {
         if (drag && dragged) {
           root.classList.remove('is-dragging');
-          this.resize(this._landing(root.offsetHeight, drag.speed));
+          this.resize(this._sizeAfterPull(root.offsetHeight, drag.speed));
         }
         drag = null;
       };
@@ -226,7 +226,7 @@
     }
 
     /** Size on which the sheet settles once released: the next one in the direction of a throw, or the nearest. */
-    _landing(height, speed) {
+    _sizeAfterPull(height, speed) {
       const sizes = Object.entries(this._heights());
       if (Math.abs(speed) > FLICK_SPEED) {
         const next = speed > 0

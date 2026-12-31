@@ -1,67 +1,9 @@
 /*
- * Cartes interactives — common base of every page: fonts, design tokens, reset, and shared components (band, buttons,
- * segmented control, switch, chips, stars). The design rules behind these values are in DESIGN.md.
+ * Cartes interactives — common base of every page: design tokens (colours, sizes, shadows, speeds), reset, focus ring.
+ * The design rules behind these values are in DESIGN.md.
  */
 
-/* IM Fell: 17th-century engraved type, from the time of the maps of Blaeu and Hondius. */
-@font-face {
-  font-family: "IM Fell DW Pica";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fonts/im-fell-dw-pica-latin-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "IM Fell DW Pica";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fonts/im-fell-dw-pica-latin-italic.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "IM Fell English SC";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fonts/im-fell-english-sc-latin-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Manrope";
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url("../fonts/manrope-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Manrope";
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url("../fonts/manrope-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-/* Fallbacks with the metrics of the real fonts: the text does not move when they arrive. */
-@font-face {
-  font-family: "Manrope Fallback";
-  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica"), local("Roboto");
-  size-adjust: 103.7%;
-  ascent-override: 103.1%;
-  descent-override: 28.9%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "Fell Fallback";
-  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("Times");
-  size-adjust: 100%;
-  ascent-override: 90%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-
+/* ---------------------------------------------------------------- Design tokens */
 :root {
   /* Ink and paper of the notebook */
   --navy: #123b7a;
@@ -84,7 +26,7 @@
   --line-strong: #cdbd99;
   --line-control: #94794a; /* outline of a field, a switch, an empty star: 3:1 on every paper */
 
-  /* Map: school atlas. The tints are also written in tools/cartes/build.mjs, for the thumbnails. */
+  /* Map: school atlas. The tints are also in tools/cartes/lib/neighbors.mjs, for the thumbnails. */
   --sea: #a9d4ea;
   --sea-deep: #7fb3d0;
   --sea-ink: #1d5584;
@@ -146,6 +88,7 @@
   color-scheme: light;
 }
 
+/* ---------------------------------------------------------------- Reset */
 *,
 *::before,
 *::after {
@@ -217,6 +160,7 @@ a {
   text-decoration-color: var(--gold-deep);
 }
 
+/* ---------------------------------------------------------------- Focus and accessibility */
 :focus {
   outline: none;
 }
@@ -263,7 +207,19 @@ a {
   transform: none;
 }
 
-/* Scrollbars in the colours of the notebook */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    /* "none" rather than a very short duration, which would delay every element by one frame, the map included */
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------------- Scrollbars, in the colours of the notebook */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
@@ -277,374 +233,4 @@ a {
   border: 3px solid transparent;
   border-radius: 99px;
   background-clip: padding-box;
-}
-
-.icon {
-  width: 20px;
-  height: 20px;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Old map band: header, footer, and top bar of the maps */
-.banner {
-  position: relative;
-  isolation: isolate;
-  color: #fff;
-  background-color: var(--navy-deep);
-  /* Slate veil, multiplied so that the engraving keeps its honey colour */
-  background-image:
-    radial-gradient(135% 120% at 50% 40%, rgba(15, 23, 42, 0.2) 0%, rgba(15, 23, 42, 0.5) 55%, rgba(15, 23, 42, 0.68) 85%),
-    url("../img/carte-ancienne.webp");
-  background-blend-mode: multiply, normal;
-  background-size: 100% 100%, cover;
-  background-position: center, center 34%;
-  background-repeat: no-repeat;
-}
-
-/* Small screens: the 720 px engraving is enough under the veil */
-@media (max-width: 760px) {
-  .banner {
-    background-image:
-      radial-gradient(135% 120% at 50% 40%, rgba(15, 23, 42, 0.2) 0%, rgba(15, 23, 42, 0.5) 55%, rgba(15, 23, 42, 0.68) 85%),
-      url("../img/carte-ancienne-720.webp");
-  }
-}
-
-/* 44 px under the finger, whatever the size to the eye: an invisible layer makes up for what is missing around it */
-.segmented button,
-.hero__emblem,
-.hero__links a,
-.site-footer a {
-  --missing: calc((100% - max(100%, 44px)) / 2);
-  position: relative;
-}
-
-.segmented button::after,
-.hero__emblem::after,
-.hero__links a::after,
-.site-footer a::after {
-  content: "";
-  position: absolute;
-  inset: var(--missing);
-}
-
-/* Buttons */
-.btn {
-  --btn-bg: var(--paper);
-  --btn-fg: var(--navy);
-  --btn-line: var(--line-strong);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 4px 20px;
-  border: 1.5px solid var(--btn-line);
-  border-radius: 12px;
-  background: var(--btn-bg);
-  color: var(--btn-fg);
-  font-weight: 700;
-  font-size: var(--text-m);
-  line-height: 1.15;
-  text-align: center;
-  text-decoration: none;
-  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-
-.btn:hover {
-  --btn-line: var(--gold-deep);
-  --btn-bg: var(--gold-soft);
-}
-
-.btn:active {
-  transform: translateY(1px);
-}
-
-.btn--primary {
-  --btn-bg: var(--navy);
-  --btn-fg: #fff;
-  --btn-line: var(--navy);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px -4px rgba(18, 59, 122, 0.45);
-}
-
-.btn--primary:hover {
-  --btn-bg: var(--navy-deep);
-  --btn-line: var(--navy-deep);
-  --btn-fg: #fff;
-  transform: translateY(-1px);
-}
-
-.btn--quiet {
-  --btn-line: transparent;
-  --btn-bg: transparent;
-}
-
-.btn--quiet:hover {
-  --btn-bg: var(--paper-2);
-  --btn-line: transparent;
-}
-
-.btn--block {
-  width: 100%;
-}
-
-.btn--lg {
-  min-height: 52px;
-  padding: 4px 24px;
-  font-size: 1.0625rem;
-  border-radius: 14px;
-}
-
-.btn:disabled {
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-/* Not a control, only the look of one: "En préparation" */
-.btn.is-disabled {
-  --btn-bg: transparent;
-  --btn-fg: var(--ink-3);
-  pointer-events: none;
-}
-
-.icon-btn {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--navy);
-  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-
-.icon-btn:hover {
-  background: var(--gold-soft);
-}
-
-.icon-btn[aria-pressed="true"] {
-  background: var(--navy);
-  color: #fff;
-}
-
-/* Segmented control (modes, quiz settings) */
-.segmented {
-  display: inline-flex;
-  padding: 4px;
-  gap: 4px;
-  border-radius: 24px; /* a pill on one row, and still a neat box when large letters need several */
-  background: var(--paper-3);
-}
-
-.segmented button {
-  min-height: 40px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--ink-2);
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.segmented button:hover {
-  color: var(--navy);
-}
-
-.segmented button[aria-pressed="true"] {
-  background: var(--navy);
-  color: #fff;
-  box-shadow: 0 2px 6px -2px rgba(11, 42, 90, 0.55);
-}
-
-.segmented--block {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.segmented--block button {
-  flex: 1 1 0;
-  padding: 0 10px;
-}
-
-/* Switch: the real checkbox is hidden but keeps the focus and the keyboard */
-.switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  cursor: pointer;
-  user-select: none;
-}
-
-.switch input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.switch__track {
-  position: relative;
-  flex: none;
-  width: 46px;
-  height: 28px;
-  border-radius: 99px;
-  background: var(--line-control);
-  transition: background-color var(--t-fast) var(--ease);
-}
-
-.switch__track::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(26, 34, 51, 0.3);
-  transition: transform var(--t-med) var(--ease-bounce);
-}
-
-.switch input:checked + .switch__track {
-  background: var(--navy);
-}
-
-.switch input:checked + .switch__track::after {
-  transform: translateX(18px);
-}
-
-.switch input:focus-visible + .switch__track {
-  outline: 3px solid transparent;
-  outline-offset: 2px;
-  box-shadow: var(--focus);
-}
-
-/* Code of a region (FR, GE, 69) */
-.code {
-  display: inline-grid;
-  place-items: center;
-  min-width: 2.4em;
-  height: 1.8em;
-  padding: 0 0.5em;
-  border-radius: var(--r-sm);
-  background: var(--navy-soft);
-  color: var(--navy);
-  font-size: 0.8125em;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1.5px solid var(--line);
-  border-radius: 18px;
-  background: var(--paper);
-  color: var(--navy);
-  font-size: var(--text-s);
-  font-weight: 700;
-  line-height: 1.15;
-  text-align: left;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
-}
-
-/* 36 px to the eye, 44 px under the finger: the pressable area takes half of the gap between two rows (.chips) */
-button.chip::after {
-  content: "";
-  position: absolute;
-  inset: -5.5px -4.5px;
-}
-
-button.chip:hover,
-a.chip:hover {
-  border-color: var(--gold-deep);
-  background: var(--gold-soft);
-  transform: translateY(-1px);
-}
-
-.chip--static {
-  color: var(--ink-3);
-  background: transparent;
-  border-color: var(--line-strong);
-  border-style: dashed;
-}
-
-/* Quiz stars */
-.stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.stars .icon {
-  width: 1.15em;
-  height: 1.15em;
-  fill: var(--paper);
-  stroke: var(--line-control);
-  stroke-width: 1.5;
-}
-
-.stars .icon.is-on {
-  fill: var(--gold);
-  stroke: var(--gold-ink);
-}
-
-/* High contrast mode of Windows: backgrounds are removed there, and with them the only sign of what is on */
-@media (forced-colors: active) {
-  .segmented button[aria-pressed="true"],
-  .icon-btn[aria-pressed="true"] {
-    forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
-  }
-
-  .switch__track {
-    border: 2px solid ButtonText;
-  }
-
-  .switch__track::after {
-    top: 1px;
-    left: 1px;
-    background: ButtonText;
-  }
-
-  .switch input:checked + .switch__track {
-    forced-color-adjust: none;
-    background: Highlight;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-    /* "none" rather than a very short duration, which would delay every element by one frame, the map included */
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
 }

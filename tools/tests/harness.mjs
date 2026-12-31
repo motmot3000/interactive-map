@@ -41,7 +41,10 @@ export const url = (page) => `${base}/${page}`;
 
 /** Waits until the map no longer moves. */
 export async function settle(page) {
-  await page.waitForFunction(() => !window.Atlas.app.map.motion && !window.Atlas.app.map.dirty, null, { timeout: 8000 });
+  await page.waitForFunction(() => {
+    const { map } = window.Atlas.app;
+    return !map.camera.motion && !map.dirty;
+  }, null, { timeout: 8000 });
 }
 
 export async function openMap(page, map, hash = '') {

@@ -122,7 +122,7 @@ test('Quiz: the third mistake is named together with the answer', async (page) =
 test('Quiz: the correction waits for the player, and the clock stops', async (page) => {
   await openMap(page, 'europe');
   await startQuiz(page, { queue: ['VA', 'IT'] });
-  const before = await page.evaluate(() => window.Atlas.app.map.view);
+  const before = await page.evaluate(() => window.Atlas.app.map.camera.view);
   await page.click('[data-act="skip"]');
   const shown = await gameState(page);
   await page.waitForTimeout(4500);
@@ -131,11 +131,12 @@ test('Quiz: the correction waits for the player, and the clock stops', async (pa
   assertEqual(later.elapsed, shown.elapsed, 'clock');
   assertEqual(await page.evaluate(() => document.activeElement.dataset.act), 'next', 'button with the focus');
   // The Vatican was shown closer: the map comes back to where it was.
-  assert(await page.evaluate((k) => window.Atlas.app.map.k > k * 2, before.k), 'the small country is not shown closer');
+  const closer = await page.evaluate(() => window.Atlas.app.map.camera.scale);
+  assert(closer > before.scale * 2, 'the small country is not shown closer');
   await page.keyboard.press('Enter');
   await settle(page);
-  const after = await page.evaluate(() => window.Atlas.app.map.view);
-  assert(Math.abs(after.k - before.k) < 0.001 && Math.abs(after.x - before.x) < 1, 'the view does not come back');
+  const after = await page.evaluate(() => window.Atlas.app.map.camera.view);
+  assert(Math.abs(after.scale - before.scale) < 0.001 && Math.abs(after.x - before.x) < 1, 'the view does not come back');
   assertEqual((await gameState(page)).index, 1, 'question after "Suivant"');
 });
 
@@ -234,7 +235,7 @@ test('Quiz: played from the keyboard', async (page) => {
   assert(await page.evaluate(() => document.querySelector('.sheet').inert), 'the hidden panel can still be reached');
   await page.keyboard.press('Space'); // used to press the hidden "Commencer" again
   assertEqual(await page.evaluate(() => window.Atlas.app.quiz.game.queue), queue, 'questions after a press on Space');
-  await page.evaluate(() => { const { map, quiz } = window.Atlas.app; quiz.game.queue[0] = map.focusCode; });
+  await page.evaluate(() => { const { map, quiz } = window.Atlas.app; quiz.game.queue[0] = map.keyboard.focusCode; });
   await page.keyboard.press('Enter');
   assertEqual((await gameState(page)).phase, 'found', 'answer given with Enter');
 });
@@ -247,7 +248,7 @@ test('Quiz: a key held down presses only once', async (page) => {
   await page.keyboard.up('Enter');
   const { index, phase, tries } = await gameState(page);
   assertEqual([index, phase, tries], [1, 'question', 0], 'question on screen');
-  assertEqual(await page.evaluate(() => window.Atlas.app.map.focusCode), null, 'region chosen on the map');
+  assertEqual(await page.evaluate(() => window.Atlas.app.map.keyboard.focusCode), null, 'region chosen on the map');
 });
 
 test('Quiz: screen readers say where one is, never the answer', async (page) => {
@@ -255,7 +256,7 @@ test('Quiz: screen readers say where one is, never the answer', async (page) => 
   await startQuiz(page, { queue: ['IS', 'MT'] });
   await page.keyboard.press('Enter');
   const { code, name } = await page.evaluate(() => {
-    const { focusCode } = window.Atlas.app.map;
+    const { focusCode } = window.Atlas.app.map.keyboard;
     return { code: focusCode, name: window.ATLAS_MAP.regions[focusCode].name };
   });
   const place = await announced(page);

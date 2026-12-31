@@ -7,16 +7,17 @@ const MAPS = ['europe', 'suisse', 'france'];
 
 /** Does the drawing cover the screen, and is the country entirely inside the free area? */
 const framing = (page) => page.evaluate(() => {
-  const { map } = window.Atlas.app;
-  const area = map.freeArea();
-  const { x, y, w, h } = map.homeBox;
-  const left = x * map.k + map.x;
-  const top = y * map.k + map.y;
+  const { camera } = window.Atlas.app.map;
+  const area = camera.freeArea();
+  const { x, y, w, h } = camera.homeBox;
+  const left = x * camera.scale + camera.x;
+  const top = y * camera.scale + camera.y;
   return {
-    covers: map.x <= 0.5 && map.y <= 0.5
-      && map.x + map.W * map.k >= map.vw - 0.5 && map.y + map.H * map.k >= map.vh - map.hiddenBottom - 0.5,
+    covers: camera.x <= 0.5 && camera.y <= 0.5
+      && camera.x + camera.drawingWidth * camera.scale >= camera.viewWidth - 0.5
+      && camera.y + camera.drawingHeight * camera.scale >= camera.viewHeight - camera.hiddenBottom - 0.5,
     fits: left >= area.left - 2 && top >= area.top - 2
-      && left + w * map.k <= area.right + 2 && top + h * map.k <= area.bottom + 2,
+      && left + w * camera.scale <= area.right + 2 && top + h * camera.scale <= area.bottom + 2,
   };
 });
 

@@ -49,7 +49,7 @@ publicité, conçu par un enseignant pour la classe et le TBI.
 ## Brand Commitments
 
 - Nom : « Cartes interactives », domaine `cartes-interactives.lecagibi.ch`.
-- Signature « Conçu et propulsé par Le Cagibi » avec le logo existant (`assets/lecagibi_logo_Cff.png`), et la mention
+- Signature « Conçu et propulsé par Le Cagibi » avec le logo existant (`assets/img/logo-le-cagibi.png`), et la mention
   « usage pédagogique autorisé ».
 - Navigation : on choisit son niveau de zoom et on se déplace de région en région, sans à-coups. L'interface reste
   moderne, épurée et claire.

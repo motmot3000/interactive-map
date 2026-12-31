@@ -8,7 +8,7 @@
 
   $('[data-year]').textContent = String(new Date().getFullYear());
 
-  // A map has one record per quiz setting (see recordKey in atlas-quiz.js); its card shows the best one.
+  // A map has one record per quiz setting (see recordKey() in quiz/settings.js); its card shows the best one.
   function showRecords() {
     $$('[data-record]').forEach((line) => {
       const records = store.list(`record:${line.dataset.record}:`).filter(isRecord);

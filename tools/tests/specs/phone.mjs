@@ -49,11 +49,11 @@ test('Phone: the card opens in the sheet at the bottom, with its four main facts
 test('Phone: two fingers zoom around their middle, and are not taken for a tap', async (page) => {
   await openMap(page, 'europe');
   const middle = await pointOf(page, 'FR');
-  const before = await page.evaluate(() => window.Atlas.app.map.k);
+  const before = await page.evaluate(() => window.Atlas.app.map.camera.scale);
   await pinch(page, middle, 60, 180);
   await settle(page);
   const after = await pointOf(page, 'FR');
-  const zoomed = await page.evaluate(() => window.Atlas.app.map.k);
+  const zoomed = await page.evaluate(() => window.Atlas.app.map.camera.scale);
   assert(Math.abs(zoomed / before - 3) < 0.05, `zoom: x${(zoomed / before).toFixed(2)} instead of x3`);
   assert(Math.hypot(after.x - middle.x, after.y - middle.y) < 3, 'the place between the fingers has moved');
   assertEqual(await cardTitle(page), null, 'card');
@@ -69,20 +69,20 @@ test('Phone: a palm that touches the screen does not interrupt two fingers', asy
       bubbles: true, pointerId, pointerType: 'touch', buttons: type === 'pointerup' ? 0 : 1,
       clientX: box.left + middle.x + dx, clientY: box.top + middle.y + dy,
     }));
-    const start = map.k;
+    const start = map.camera.scale;
     send('pointerdown', 1, -30);
     send('pointerdown', 2, 30);
     send('pointerdown', 3, 0, 80);
     send('pointerup', 3, 0, 80);
     send('pointermove', 1, -60);
     send('pointermove', 2, 60);
-    const zoomed = map.k / start;
+    const zoomed = map.camera.scale / start;
     send('pointercancel', 1, -60);
-    const before = map.x;
+    const before = map.camera.x;
     send('pointermove', 2, 80); // the finger that is left moves the map
-    const moved = map.x - before;
+    const moved = map.camera.x - before;
     send('pointerup', 2, 80);
-    return [Math.round(zoomed * 100) / 100, Math.round(moved), map.pointers.size];
+    return [Math.round(zoomed * 100) / 100, Math.round(moved), map.gestures.pointers.size];
   });
   assertEqual(zooms, [2, 20, 0], 'zoom, movement and fingers left');
 }, PHONE);
