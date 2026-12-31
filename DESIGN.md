@@ -1,6 +1,6 @@
 ---
 name: Cartes interactives
-description: Le carnet d'explorateur de Thomas, en version améliorée. Une carte ancienne ouvre et ferme chaque page, la carte du monde pixelisée sert de papier, et l'on joue sur un atlas d'école en couleurs.
+description: Un carnet d'explorateur. Une carte ancienne ouvre et ferme chaque page, la carte du monde pixelisée sert de papier, et l'on joue sur un atlas d'école en couleurs.
 colors:
   navy: "#123b7a"
   navy-deep: "#0b2a5a"
@@ -180,7 +180,7 @@ components:
 
 **Creative North Star: "Le carnet d'explorateur"**
 
-Le monde est celui de la première version de Thomas, repris et amélioré à sa demande : une carte ancienne sur parchemin
+Le monde est celui de la première version, repris et amélioré : une carte ancienne sur parchemin
 (deux hémisphères, gravure dorée) ouvre et ferme chaque page en bandeau compact, la carte du monde pixelisée sert de
 papier sous le contenu, et les titres sont gravés en IM Fell, les caractères du XVIIe siècle contemporains des cartes de
 Blaeu et Hondius, soulignés d'un filet doré à losange. Tout ce qui est jeu se passe sur un atlas
@@ -276,10 +276,10 @@ pour qu'aucune ponctuation ne commence une ligne.
 
 ## Layout
 
-Les bandes de carte ancienne sont **courtes** (Thomas, 2026-11-25 : « courte en header et footer »). L'en-tête est une
+Les bandes de carte ancienne sont **courtes**. L'en-tête est une
 bande de 128 px (104 px sur téléphone, bord déchiré compris) sur une seule rangée : rose des vents, nom gravé et devise
 à gauche, trois liens de section à droite (masqués sous 760 px). Dessous, sur le papier, l'accueil tient en un bloc
-centré de 46 rem au plus (Thomas, 2026-11-25 : « juste message d'accueil et description puis cartes ») : « Bienvenue à
+centré de 46 rem au plus : « Bienvenue à
 bord ! » sur son filet doré, une phrase d'accroche, puis la description ; ni carte jouable, ni bouton, ni mention de
 nouveauté. Les cartes suivent de près (48 à 72 px) et se voient dès le premier écran. Elles sont présentées en planches
 d'atlas, quatre colonnes (deux sous 1080 px, une sous 680 px, vignette en 2:1) ; les trois timbres
@@ -417,15 +417,15 @@ carte d'Ortelius) en timbres
 - **Do** récompenser par la coche, la série, les étoiles et le record, jamais par du texte seul.
 
 ### Don't:
-- **Don't** revenir à une vitrine sobre en blanc et gris, ni à une grille de cartes icône-titre-texte : c'est le « trop
-  corporate » que Thomas a refusé.
+- **Don't** revenir à une vitrine sobre en blanc et gris, ni à une grille de cartes icône-titre-texte : c'est trop
+  froid pour des élèves.
 - **Don't** assombrir la carte ancienne d'un voile bleu marine : elle doit rester miel, comme dans la v1.
 - **Don't** encadrer la carte ni la voiler d'une modale pour annoncer un résultat.
 - **Don't** écrire un nombre en IM Fell, simuler son gras ou l'employer pour un texte à lire.
-- **Don't** revenir à une écriture cursive pour les titres : Thomas l'a jugée « pas top ».
+- **Don't** revenir à une écriture cursive pour les titres : les caractères gravés vont avec les cartes anciennes.
 - **Don't** agrandir les bandes de carte ancienne : en-tête de 128 px au plus (104 px sur téléphone), pied de page sur
   une rangée et une ligne de mentions.
 - **Don't** imiter une matière en CSS (ruban adhésif, relief, tampon) : les matières sont des images réelles.
 - **Don't** utiliser le vert, l'ambre ou le vermillon ailleurs que dans la correction.
 - **Don't** mettre d'émoji ni de pictogramme de police : les icônes sont les SVG de `assets/js/icons.js`, les images
-  sont des gravures réelles ou les images de la v1 (le serpent vert, refusé par Thomas, est retiré).
+  sont des gravures réelles ou les images de la v1.
