@@ -9,7 +9,7 @@
   const { icon } = Atlas;
   const { escapeHtml, plural, buttonHtml, format } = Atlas.utils;
 
-  /** How the facts of data.js are written, by `format`: (value, region) -> HTML. The others are shown as they are. */
+  /** How the facts of data.js are written, by `format`: (value, config) -> HTML. The others are shown as they are. */
   const FACT_FORMATS = {
     population: (count, { populationYear }) => `${format.population(count)} <small>(${populationYear})</small>`,
     area: (squareKm) => format.area(squareKm),
@@ -105,7 +105,7 @@
 
     function factHtml({ key, label, format: formatName, wide }, region) {
       const value = region[key];
-      const text = FACT_FORMATS[formatName] ? FACT_FORMATS[formatName](value, region) : escapeHtml(value ?? '—');
+      const text = FACT_FORMATS[formatName] ? FACT_FORMATS[formatName](value, config) : escapeHtml(value ?? '—');
       return `<div${wide ? ' class="is-wide"' : ''}><dt>${escapeHtml(label)}</dt><dd>${text}</dd></div>`;
     }
 
