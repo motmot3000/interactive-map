@@ -1,6 +1,7 @@
 {
   "name": "cartes-interactives-tests",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "End-to-end tests of Cartes interactives, in the installed Google Chrome (no browser to download).",
   "scripts": {

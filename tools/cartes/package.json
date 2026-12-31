@@ -1,6 +1,7 @@
 {
   "name": "cartes-interactives-fonds",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Builds the SVG maps of Cartes interactives from open data.",
   "scripts": {

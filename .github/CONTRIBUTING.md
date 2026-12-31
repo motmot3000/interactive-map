@@ -15,4 +15,4 @@ Pour proposer un changement :
 
 Pour une image, un drapeau ou des données, indiquer la source et la licence.
 
-Tout changement proposé est publié sous la [licence du projet](../LICENSE.md), qui interdit l'usage commercial.
+Tout changement proposé est publié sous la [licence MIT](../LICENSE) du projet.

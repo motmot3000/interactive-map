@@ -244,15 +244,17 @@ Conçu et propulsé par [Le Cagibi](https://www.lecagibi.ch).
 
 ## Licence
 
-© 2026 Thomas Wünsche. Le projet est publié sous [PolyForm Noncommercial 1.0.0](LICENSE.md) :
+[MIT](LICENSE) : chacun peut utiliser, modifier, partager et même vendre ce projet, à condition de garder la notice de
+licence.
 
-- **on peut** l'utiliser, le modifier et le partager : en classe, dans une association ou pour soi ;
-- **on ne peut pas** le vendre, ni s'en servir dans un but commercial ;
-- **quand on le partage**, on joint la licence et sa ligne `Required Notice`.
+Ce qui vient d'ailleurs garde ses propres conditions :
 
-Ce résumé ne remplace pas le texte de la licence. Pour un usage commercial, passer par
-[thomaswunsche.com](https://www.thomaswunsche.com).
+- **Polices** : IM Fell (Igino Marini) et Manrope, licence SIL Open Font.
+- **Drapeaux des pays** : [flag-icons](https://github.com/lipis/flag-icons), licence MIT.
+- **Gravures** : Bowen, Münster et Ortelius, domaine public, par Wikimedia Commons.
+- **Fonds de carte** : Natural Earth (domaine public), IGN (Licence Ouverte), OFS et swisstopo.
+- **Chiffres** : Banque mondiale, Eurostat, OFS, Insee.
+- **Armoiries des cantons et logo du Cagibi** : hors licence MIT.
 
-La licence ne couvre pas ce qui vient d'ailleurs et garde ses propres conditions : les polices (SIL OFL), les drapeaux des
-pays (MIT), les gravures (domaine public), les données et les fonds de carte (sources citées plus haut), les armoiries des
-cantons (emblèmes officiels, provenance des fichiers à préciser) et le logo du Cagibi.
+Conçu par [Thomas Wünsche](https://www.thomaswunsche.com), développé avec l'aide d'outils d'IA et propulsé par
+[Le Cagibi](https://www.lecagibi.ch).

@@ -290,8 +290,8 @@ en tête, quatre usages en deux colonnes, chaque ligne de base posée sur le tra
 sections espacées de clamp 72 à 112 px.
 
 Le pied de page est lui aussi une bande courte (environ 170 px sur ordinateur) : bord déchiré fin en haut, une rangée
-(nom, liens des cartes et des sections, signature Le Cagibi), puis une ligne de mentions sous un filet (droit d'usage à
-gauche, sources et gravures à droite). Les bords déchirés s'étirent au-delà de 1100 px au lieu de se répéter.
+(nom, liens des cartes et des sections, signature Le Cagibi), puis une ligne de mentions sous un filet (licence à gauche,
+sources et gravures à droite). Les bords déchirés s'étirent au-delà de 1100 px au lieu de se répéter.
 
 L'écran de carte est plein cadre sous une bande de 62 px (58 px sous 900 px). Le fond dessiné couvre toujours toute la
 scène ; la caméra cadre le pays dans la zone libre (hors carnet, bandeau, échelle et, sur téléphone, commandes de zoom).

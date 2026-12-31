@@ -50,7 +50,7 @@ publicité, conçu par un enseignant pour la classe et le TBI.
 
 - Nom : « Cartes interactives », domaine `cartes-interactives.lecagibi.ch`.
 - Signature « Conçu et propulsé par Le Cagibi » avec le logo existant (`assets/img/logo-le-cagibi.png`), et la mention
-  « usage pédagogique autorisé ».
+  « code libre, licence MIT », avec un lien vers le code.
 - Navigation : on choisit son niveau de zoom et on se déplace de région en région, sans à-coups. L'interface reste
   moderne, épurée et claire.
 - Monde visuel : un carnet d'explorateur au temps des grandes découvertes, ludique et fait pour apprendre. Ses images
