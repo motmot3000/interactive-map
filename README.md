@@ -201,4 +201,19 @@ Chaque fichier `data.js` rappelle ses sources en tête et dans la fiche affiché
   numérisés par Igino Marini) et Manrope, sous SIL Open Font License.
 - Drapeaux des pays : [flag-icons](https://github.com/lipis/flag-icons) (MIT).
 
-Conçu et propulsé par [Le Cagibi](https://www.lecagibi.ch). Usage pédagogique autorisé.
+Conçu et propulsé par [Le Cagibi](https://www.lecagibi.ch).
+
+## Licence
+
+© 2026 Thomas Wünsche. Le projet est publié sous [PolyForm Noncommercial 1.0.0](LICENSE.md) :
+
+- **on peut** l'utiliser, le modifier et le partager : en classe, dans une association ou pour soi ;
+- **on ne peut pas** le vendre, ni s'en servir dans un but commercial ;
+- **quand on le partage**, on joint la licence et sa ligne `Required Notice`.
+
+Ce résumé ne remplace pas le texte de la licence. Pour un usage commercial, passer par
+[thomaswunsche.com](https://www.thomaswunsche.com).
+
+La licence ne couvre pas ce qui vient d'ailleurs et garde ses propres conditions : les polices (SIL OFL), les drapeaux des
+pays (MIT), les gravures (domaine public), les données et les fonds de carte (sources citées plus haut), les armoiries des
+cantons (emblèmes officiels, provenance des fichiers à préciser) et le logo du Cagibi.
