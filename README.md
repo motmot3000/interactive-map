@@ -1,13 +1,35 @@
 # Cartes interactives
 
-Cartes de géographie à explorer puis à retrouver : pays d'Europe, cantons suisses et départements français. On
-navigue dans la carte (zoom, déplacement, région par région), on ouvre la fiche de chaque région, puis on se teste avec
-un quiz corrigé sur la carte. L'univers est celui d'un carnet d'explorateur : carte ancienne en tête et en pied de page,
-carte du monde pixelisée en fond, atlas d'école en couleurs, timbres de gravures anciennes.
+**Explorer une carte, puis la retrouver de mémoire.**
 
-En ligne : https://cartes-interactives.lecagibi.ch/
+Une application web de géographie pour la classe : 47 pays d'Europe, 26 cantons suisses et 96 départements français, dans
+l'univers d'un carnet d'explorateur.
+
+**[Essayer le site](https://cartes-interactives.lecagibi.ch/)** · [Comment c'est fait](#comment-cest-fait) ·
+[Reprendre le code](#reprendre-le-code) · [Contribuer](.github/CONTRIBUTING.md) · [Licence](#licence)
+
+![Carte d'Europe : l'Italie est choisie, sa fiche donne la capitale, la population et les pays voisins](.github/images/europe.webp)
+
+<p align="center">
+  <img src=".github/images/quiz.webp" width="70%" alt="Quiz des départements : les réponses justes en vert, celles du deuxième essai en pointillé, les erreurs en hachures rouges">
+  <img src=".github/images/telephone.webp" width="20%" alt="Carte de Suisse sur un téléphone, avec la fiche du Valais">
+</p>
+
+> **In English:** interactive maps to explore, then find again from memory: European countries, Swiss cantons, French
+> departments. Plain HTML, CSS and JavaScript, with no framework, no build step and no dependency in the browser. The
+> interface is in French; the code and its comments are in English.
 
 ## Ce qu'on y fait
+
+- **Explorer** : zoomer, glisser d'une région à l'autre, chercher un nom même mal orthographié, ouvrir une fiche et passer
+  chez le voisin.
+- **Se tester** : retrouver les noms, les capitales, les drapeaux ou les numéros sur une carte muette, voir ses erreurs
+  corrigées sur la carte, puis rejouer seulement celles-ci.
+- **Au tableau interactif, sur ordinateur, tablette ou téléphone**, à la souris, au doigt ou au clavier.
+- **Sans compte, sans publicité, sans suivi** : les records restent dans le navigateur.
+
+<details>
+<summary>Le fonctionnement en détail</summary>
 
 - **Explorer** : la carte remplit tout l'écran, mer et pays voisins compris, sans bord visible ; atlas politique en
   couleurs pastel (deux régions voisines n'ont jamais la même teinte), méridiens et parallèles, rose des vents ; zoom à
@@ -36,6 +58,23 @@ En ligne : https://cartes-interactives.lecagibi.ch/
   320 px de large ; 44 px sous le doigt ; focus visible partout, même en contraste élevé sous Windows ;
   `prefers-reduced-motion` respecté. Pendant le quiz, un lecteur d'écran dit où l'on est sur la carte (« pays sans nom, au
   nord-est, 4 voisins ») et ce qu'on a choisi, jamais la réponse.
+
+</details>
+
+## Comment c'est fait
+
+- **Rien à installer** : HTML, CSS et JavaScript, sans framework ni build ni dépendance dans le navigateur. Ouvrir
+  `index.html` suffit.
+- **Un moteur de carte propre au projet** (`assets/js/atlas-map.js`) : caméra, inertie, pincement, noms placés selon la
+  place disponible, mini-carte. Le même sert aux trois cartes.
+- **Des fonds de carte reproductibles** : ils sont générés à partir de données ouvertes (Natural Earth, IGN, OFS et
+  swisstopo), et chaque fichier téléchargé est vérifié par une somme de contrôle.
+- **Accessible** : clavier, lecteur d'écran, lettres deux fois plus grandes, correction jamais portée par la couleur seule.
+- **Testé** : une centaine de tests de bout en bout dans Chrome, à la souris et au doigt, jusqu'aux contrastes et à la
+  taille des boutons.
+
+Conçu par [Thomas Wünsche](https://www.thomaswunsche.com) et développé avec l'aide d'outils d'IA. La suite de tests passe
+avant chaque mise en ligne.
 
 ## Lancer en local
 
